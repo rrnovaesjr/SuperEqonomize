@@ -52,7 +52,7 @@ isEmpty(APPDATA_DIR) {
 	APPDATA_DIR = $$PREFIX/share/metainfo
 }
 TEMPLATE = app
-TARGET = eqonomize
+TARGET = supereqonomize
 INCLUDEPATH += src
 CONFIG += qt
 QT += widgets network printsupport
@@ -404,7 +404,7 @@ unix:!equals(COMPILE_RESOURCES,"yes"):!android:!macx {
 }
 
 unix:!android:!macx {
-	man.files = data/eqonomize.1
+	man.files = data/supereqonomize.1
 	man.path = $$MAN_DIR/man1
 	INSTALLS += man
 }

@@ -3,4 +3,5 @@ Makefile
 *.qm
 changes
 eqonomize
+supereqonomize
 .qmake.stash
