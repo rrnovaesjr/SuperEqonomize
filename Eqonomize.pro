@@ -53,6 +53,15 @@ isEmpty(APPDATA_DIR) {
 }
 TEMPLATE = app
 TARGET = supereqonomize
+
+unix:!android {
+	test_build_dir = $$shell_quote($$OUT_PWD/build/unit-tests)
+	test_project = $$shell_quote($$PWD/tests/unit/unit.pro)
+	test.target = test
+	test.depends = FORCE
+	test.commands = $(MKDIR) $$test_build_dir && cd $$test_build_dir && $(QMAKE) $$test_project && $(MAKE) check
+	QMAKE_EXTRA_TARGETS += test
+}
 INCLUDEPATH += src
 CONFIG += qt
 QT += widgets network printsupport

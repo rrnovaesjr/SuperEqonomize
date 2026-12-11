@@ -21,16 +21,15 @@ After installation, launch the application with `supereqonomize`.
 
 ## Unit tests
 
-From the repository root, build and run the Qt Test suite in a separate build directory:
+On Linux, configure the project from the repository root, then run all unit tests:
 
 ```sh
-mkdir -p build/unit-tests
-cd build/unit-tests
-qmake ../../tests/unit/recurrence.pro
-make check
+qmake Eqonomize.pro COMPILE_RESOURCES=yes RCC_DIR=build
+make test
 ```
 
-The tests do not require a graphical session or a build of the application.
+The target builds and runs the recurrence and transaction suites in `build/unit-tests`.
+The tests do not require a graphical session, translations, or a build of the application.
 
 ## Features
 * Bookkeeping
