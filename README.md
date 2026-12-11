@@ -29,7 +29,7 @@ make test
 ```
 
 The suite sources live in `tests/unit/`, and each suite builds in its own directory under `build/unit-tests/`.
-Use `make test-recurrence` or `make test-transaction` to run a single suite.
+Use `make test-<suite>` to run a single suite, for example `make test-currency`.
 The tests do not require a graphical session, translations, or a build of the application.
 
 ## Features

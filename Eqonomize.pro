@@ -56,7 +56,7 @@ TARGET = supereqonomize
 
 unix:!android {
 	test.target = test
-	test_suites = recurrence transaction
+	test_suites = recurrence transaction currency
 	for(suite, test_suites) {
 		suite_target = test-$$suite
 		suite_build_dir = $$shell_quote($$OUT_PWD/build/unit-tests/$$suite)
