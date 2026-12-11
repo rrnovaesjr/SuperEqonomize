@@ -17,6 +17,8 @@ In a terminal window in the top source code directory run
 * `make` *(or `nmake` for Microsoft Windows)*
 * `make install` *(as root, e.g. `sudo make install`)*
 
+After installation, launch the application with `supereqonomize`.
+
 ## Features
 * Bookkeeping
   * Bookkeeping by double entry
