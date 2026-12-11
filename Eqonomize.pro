@@ -55,11 +55,18 @@ TEMPLATE = app
 TARGET = supereqonomize
 
 unix:!android {
-	test_build_dir = $$shell_quote($$OUT_PWD/build/unit-tests)
-	test_project = $$shell_quote($$PWD/tests/unit/unit.pro)
 	test.target = test
-	test.depends = FORCE
-	test.commands = $(MKDIR) $$test_build_dir && cd $$test_build_dir && $(QMAKE) $$test_project && $(MAKE) check
+	test_suites = recurrence transaction
+	for(suite, test_suites) {
+		suite_target = test-$$suite
+		suite_build_dir = $$shell_quote($$OUT_PWD/build/unit-tests/$$suite)
+		suite_project = $$shell_quote($$PWD/tests/unit/$${suite}.pro)
+		$${suite_target}.target = $$suite_target
+		$${suite_target}.depends = FORCE
+		$${suite_target}.commands = $(MKDIR) $$suite_build_dir && cd $$suite_build_dir && $(QMAKE) $$suite_project && $(MAKE) check
+		QMAKE_EXTRA_TARGETS += $$suite_target
+		test.depends += $$suite_target
+	}
 	QMAKE_EXTRA_TARGETS += test
 }
 INCLUDEPATH += src
