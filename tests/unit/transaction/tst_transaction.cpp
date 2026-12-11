@@ -14,6 +14,7 @@ private slots:
 	void negativeTransferReversesAccountsAndAmounts();
 	void splitTotalTracksEditsAndRemovals();
 	void debtPaymentSeparatesPrincipalFromCosts();
+	void budgetDestroysRegisteredSplitItems();
 };
 
 void TransactionTest::expenseAndIncomeAffectTheCorrectAccounts() {
@@ -112,6 +113,39 @@ void TransactionTest::debtPaymentSeparatesPrincipalFromCosts() {
 	QCOMPARE(principal, 100.00);
 	QCOMPARE(changeInChecking, -115.00);
 	QCOMPARE(changeInLoan, 100.00);
+}
+
+void TransactionTest::budgetDestroysRegisteredSplitItems() {
+	class TrackedExpense : public Expense {
+	public:
+		TrackedExpense(Budget *budget, const QDate &date, ExpensesAccount *category,
+		               AssetsAccount *account, int &destroyed)
+			: Expense(budget, 12.50, date, category, account), destroyedCount(destroyed) {}
+
+		~TrackedExpense() override { ++destroyedCount; }
+
+	private:
+		int &destroyedCount;
+	};
+
+	int destroyed = 0;
+	{
+		Budget budget;
+		const QDate date(2025, 2, 15);
+		auto *checking = new AssetsAccount(&budget, ASSETS_TYPE_CURRENT, "Checking");
+		auto *parent = new ExpensesAccount(&budget, "Household");
+		auto *groceries = new ExpensesAccount(&budget, "Groceries");
+		parent->addSubCategory(groceries);
+		budget.addAccount(checking);
+		budget.addAccount(parent);
+		budget.addAccount(groceries);
+
+		auto *split = new MultiItemTransaction(&budget, date, checking);
+		split->addTransaction(new TrackedExpense(&budget, date, groceries, checking, destroyed));
+		budget.addSplitTransaction(split);
+		QCOMPARE(destroyed, 0);
+	}
+	QCOMPARE(destroyed, 1);
 }
 
 int main(int argc, char **argv) {
