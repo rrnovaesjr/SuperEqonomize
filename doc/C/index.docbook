@@ -5,7 +5,7 @@
 	<!ENTITY appversion "1.0.0">
 	<!ENTITY manrevision "1.0.0">
 	<!ENTITY date "October 2017">
-	<!ENTITY app "Eqonomize!">
+	<!ENTITY app "SuperEqonomize">
 ]>
 <book id="index" lang="en">
 <title>&app; Manual v&manrevision;</title>
@@ -29,7 +29,7 @@
 	<legalnotice> 
 		<title>Feedback</title> 
 		<para>
-		To report a bug or make a suggestion regarding the &app; application or this manual create a new issue at <ulink url="https://github.com/Eqonomize/Eqonomize/issues"/>.
+		To report a bug or make a suggestion regarding the &app; application or this manual create a new issue at <ulink url="https://github.com/rrnovaesjr/SuperEqonomize/issues"/>.
 		</para>
 	</legalnotice> 
 	

@@ -3177,8 +3177,8 @@ i18n: file ./eqonomizeui.rc line 56
         <location filename="../src/budget.cpp" line="1611"/>
         <location filename="../src/budget.cpp" line="1642"/>
         <location filename="../src/budget.cpp" line="1799"/>
-        <source>Not a valid Eqonomize! file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
-        <translation>Nem érvényes Eqonomize!-fájl (XML parse error: &quot;%1&quot; a(z) %2. sorban, a(z) %3. oszlopban)</translation>
+        <source>Not a valid SuperEqonomize file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
+        <translation>Nem érvényes SuperEqonomize-fájl (XML parse error: &quot;%1&quot; a(z) %2. sorban, a(z) %3. oszlopban)</translation>
     </message>
     <message>
         <location filename="../src/budget.cpp" line="471"/>
@@ -7321,7 +7321,7 @@ Do you want to load the last auto-saved version of the file?</source>
     <message>
         <location filename="../src/eqonomize.cpp" line="6731"/>
         <location filename="../src/eqonomize.cpp" line="8788"/>
-        <source>Eqonomize! Accounting File</source>
+        <source>SuperEqonomize Accounting File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

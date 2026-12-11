@@ -127,7 +127,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Not a valid Eqonomize! file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
+        <source>Not a valid SuperEqonomize file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2707,7 +2707,7 @@ Confirm that they have indeed occurred (or will occur today).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Eqonomize! Accounting File</source>
+        <source>SuperEqonomize Accounting File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

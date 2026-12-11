@@ -1,5 +1,7 @@
-# Eqonomize
-Eqonomize! is a personal accounting software, with focus on efficiency and ease of use for small households. Eqonomize! provides a complete solution, with bookkeeping by double entry and support for scheduled recurring transactions, security investments, and budgeting. It gives a clear overview of past and present transactions, and development of incomes and expenses, with descriptive tables and charts, as well as an approximation of future account values.
+# SuperEqonomize
+
+SuperEqonomize is a fork of [Eqonomize!](https://eqonomize.github.io/), originally created by Hanna Knutsson. See [LICENSE.md](LICENSE.md) for licensing and credits.
+SuperEqonomize is a personal accounting software, with focus on efficiency and ease of use for small households. SuperEqonomize provides a complete solution, with bookkeeping by double entry and support for scheduled recurring transactions, security investments, and budgeting. It gives a clear overview of past and present transactions, and development of incomes and expenses, with descriptive tables and charts, as well as an approximation of future account values.
 
 ![Image of Eqonomize](https://github.com/Eqonomize/eqonomize.github.io/blob/master/images/accounts.png?raw=true)
 
@@ -7,7 +9,7 @@ Eqonomize! is a personal accounting software, with focus on efficiency and ease 
 * Qt 5 or Qt 6 (preferably with Qt Charts module)
 
 ## Installation
-Instructions and download links for installers, binaries packages, and the source code of released versions of Eqonomize! are available at https://eqonomize.github.io/downloads.html.
+Downloads for the original Eqonomize! are available on the [upstream downloads page](https://eqonomize.github.io/downloads.html).
 
 In a terminal window in the top source code directory run
 * `qmake`

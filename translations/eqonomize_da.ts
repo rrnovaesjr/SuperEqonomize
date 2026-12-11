@@ -119,8 +119,8 @@
         <location filename="../src/budget.cpp" line="1611"/>
         <location filename="../src/budget.cpp" line="1642"/>
         <location filename="../src/budget.cpp" line="1799"/>
-        <source>Not a valid Eqonomize! file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
-        <translation>Ikke en korrekt Eqonomize!-fil (XML-parsefejl: &quot;%1&quot; på linje %2, kolonne %3)</translation>
+        <source>Not a valid SuperEqonomize file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
+        <translation>Ikke en korrekt SuperEqonomize-fil (XML-parsefejl: &quot;%1&quot; på linje %2, kolonne %3)</translation>
     </message>
     <message>
         <location filename="../src/budget.cpp" line="1362"/>
@@ -4857,8 +4857,8 @@ Vil du indlæse den sidste automatisk gemte version af filen?</translation>
     <message>
         <location filename="../src/eqonomize.cpp" line="6731"/>
         <location filename="../src/eqonomize.cpp" line="8788"/>
-        <source>Eqonomize! Accounting File</source>
-        <translation>Eqonomize! Regnskabsfil</translation>
+        <source>SuperEqonomize Accounting File</source>
+        <translation>SuperEqonomize Regnskabsfil</translation>
     </message>
     <message>
         <source>Close Account</source>
