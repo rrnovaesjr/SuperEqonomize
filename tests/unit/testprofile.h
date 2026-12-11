@@ -5,7 +5,7 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
-template<class Test>
+template<class Test, class Application = QCoreApplication>
 int runWithTemporaryProfile(int argc, char **argv) {
 	QTemporaryDir profile;
 	if (!profile.isValid()) {
@@ -14,7 +14,7 @@ int runWithTemporaryProfile(int argc, char **argv) {
 	}
 
 	qputenv("XDG_DATA_HOME", QFile::encodeName(profile.filePath("data")));
-	QCoreApplication app(argc, argv);
+	Application app(argc, argv);
 	QCoreApplication::setOrganizationName("SuperEqonomizeTests");
 	QSettings::setDefaultFormat(QSettings::IniFormat);
 	QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, profile.filePath("config"));
