@@ -28,7 +28,8 @@ qmake Eqonomize.pro COMPILE_RESOURCES=yes RCC_DIR=build
 make test
 ```
 
-The target builds and runs the recurrence and transaction suites in `build/unit-tests`.
+The suite sources live in `tests/unit/`, and each suite builds in its own directory under `build/unit-tests/`.
+Use `make test-recurrence` or `make test-transaction` to run a single suite.
 The tests do not require a graphical session, translations, or a build of the application.
 
 ## Features
