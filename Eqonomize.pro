@@ -172,9 +172,9 @@ unix:!equals(COMPILE_RESOURCES,"yes"):!android:!macx {
 	data.path = $$DATA_DIR
 	doc.files = doc/html/*
 	doc.path = $$DOCUMENTATION_DIR
-	desktop.files = data/eqonomize.desktop
+	desktop.files = data/io.github.rrnovaesjr.supereqonomize.desktop
 	desktop.path = $$DESKTOP_DIR
-	appdata.files = data/io.github.eqonomize.eqonomize.metainfo.xml
+	appdata.files = data/io.github.rrnovaesjr.supereqonomize.metainfo.xml
 	appdata.path = $$APPDATA_DIR
 	mime.files = data/eqonomize.xml
 	mime.path = $$MIME_DIR
@@ -396,7 +396,7 @@ unix:!equals(COMPILE_RESOURCES,"yes"):!android:!macx {
 } else {
 	RESOURCES = data.qrc doc.qrc flags.qrc icons.qrc translations.qrc
 	target.path = $$PREFIX/bin
-	desktop.files = data/eqonomize.desktop
+	desktop.files = data/io.github.rrnovaesjr.supereqonomize.desktop
 	desktop.path = $$DESKTOP_DIR
 	appicon64.files = data/64/eqonomize.png
 	appicon64.path = $$DESKTOP_ICON_DIR/hicolor/64x64/apps

@@ -53,6 +53,9 @@ int main(int argc, char **argv) {
 #endif
 	app.setApplicationName("eqonomize");
 	app.setApplicationDisplayName("SuperEqonomize");
+#ifdef Q_OS_LINUX
+	app.setDesktopFileName("io.github.rrnovaesjr.supereqonomize");
+#endif
 	app.setOrganizationName("Eqonomize");
 	app.setApplicationVersion(VERSION);
 	app.setStyleSheet("QComboBox {combobox-popup: 0}");
