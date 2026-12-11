@@ -12,8 +12,8 @@ SuperEqonomize is a personal accounting software, with focus on efficiency and e
 Downloads for the original Eqonomize! are available on the [upstream downloads page](https://eqonomize.github.io/downloads.html).
 
 In a terminal window in the top source code directory run
-* `qmake`
-* `lrelease Eqonomize.pro` *(not required if using a release source tarball, only if using the git version)*
+* `qmake SuperEqonomize.pro`
+* `lrelease SuperEqonomize.pro` *(not required if using a release source tarball, only if using the git version)*
 * `make` *(or `nmake` for Microsoft Windows)*
 * `make install` *(as root, e.g. `sudo make install`)*
 
@@ -24,7 +24,7 @@ After installation, launch the application with `supereqonomize`.
 On Linux, configure the project from the repository root, then run all unit tests:
 
 ```sh
-qmake Eqonomize.pro COMPILE_RESOURCES=yes RCC_DIR=build
+qmake SuperEqonomize.pro COMPILE_RESOURCES=yes RCC_DIR=build
 make test
 ```
 
