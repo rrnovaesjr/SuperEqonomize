@@ -19,6 +19,19 @@ In a terminal window in the top source code directory run
 
 After installation, launch the application with `supereqonomize`.
 
+## Unit tests
+
+From the repository root, build and run the Qt Test suite in a separate build directory:
+
+```sh
+mkdir -p build/unit-tests
+cd build/unit-tests
+qmake ../../tests/unit/recurrence.pro
+make check
+```
+
+The tests do not require a graphical session or a build of the application.
+
 ## Features
 * Bookkeeping
   * Bookkeeping by double entry
