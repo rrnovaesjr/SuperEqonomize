@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE EqonomizeDoc>
+<EqonomizeDoc version="1.5.14" revision="1" lastid="1">
+  <currency code="EUR"/>
+  <account name="Test checking" id="1" revisions="1" currency="EUR" initialbalance="0" type="current"/>
+</EqonomizeDoc>
