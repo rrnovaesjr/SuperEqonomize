@@ -3,14 +3,14 @@
  <id>io.github.eqonomize.eqonomize</id>
  <metadata_license>CC0-1.0</metadata_license>
  <project_license>GPL-3.0+</project_license>
- <name>Eqonomize!</name>
+ <name>SuperEqonomize</name>
  <summary>Personal Accounting</summary>
  <summary xml:lang="sv">Bokföring</summary>
  <summary xml:lang="de">Buchhaltung</summary>
  <summary xml:lang="ro">Contabilitate Personala</summary>
  <summary xml:lang="pt_BR">Contabilidade Pessoal</summary>
  <description>
-  <p>Eqonomize! is a cross-platform personal accounting software, with focus on efficiency and ease of use for small households.</p>
+  <p>SuperEqonomize is a cross-platform personal accounting software, with focus on efficiency and ease of use for small households.</p>
  </description>
  <screenshots>
   <screenshot type="default">
@@ -18,8 +18,8 @@
    <caption>The main window with accounts and categories visible</caption>
   </screenshot>
  </screenshots>
- <url type="homepage">https://eqonomize.github.io</url>
- <url type="bugtracker">https://github.com/Eqonomize/eqonomize/issues</url>
+ <url type="homepage">https://github.com/rrnovaesjr/SuperEqonomize</url>
+ <url type="bugtracker">https://github.com/rrnovaesjr/SuperEqonomize/issues</url>
  <url type="help">https://eqonomize.github.io/manual/index.html</url>
  <url type="donation">https://www.paypal.me/HannaKnutsson</url>
  <developer id="io.github.qalculate">

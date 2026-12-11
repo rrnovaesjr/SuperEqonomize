@@ -865,7 +865,7 @@ QString Budget::loadFile(QString filename, QString &errors, bool *default_curren
 	}
 
 	QXmlStreamReader xml(&file);
-	if(!xml.readNextStartElement()) return tr("Not a valid Eqonomize! file (XML parse error: \"%1\" at line %2, col %3)").arg(xml.errorString()).arg(xml.lineNumber()).arg(xml.columnNumber());
+	if(!xml.readNextStartElement()) return tr("Not a valid SuperEqonomize file (XML parse error: \"%1\" at line %2, col %3)").arg(xml.errorString()).arg(xml.lineNumber()).arg(xml.columnNumber());
 	if(xml.name() != XML_COMPARE_CONST_CHAR("EqonomizeDoc")) return tr("Invalid root element %1 in XML document").arg(xml.name().toString());
 
 	QStringList s_versions = xml.attributes().value("version").toString().split('.');
@@ -1608,7 +1608,7 @@ int Budget::fileRevision(QString filename, QString &error) const {
 
 	QXmlStreamReader xml(&file);
 	if(!xml.readNextStartElement()) {
-		error = tr("Not a valid Eqonomize! file (XML parse error: \"%1\" at line %2, col %3)").arg(xml.errorString()).arg(xml.lineNumber()).arg(xml.columnNumber());
+		error = tr("Not a valid SuperEqonomize file (XML parse error: \"%1\" at line %2, col %3)").arg(xml.errorString()).arg(xml.lineNumber()).arg(xml.columnNumber());
 		return -1;
 	}
 	if(xml.name() != XML_COMPARE_CONST_CHAR("EqonomizeDoc")) {
@@ -1639,7 +1639,7 @@ bool Budget::isUnsynced(QString filename, QString &error, int synced_revision) c
 
 	QXmlStreamReader xml(&file);
 	if(!xml.readNextStartElement()) {
-		error = tr("Not a valid Eqonomize! file (XML parse error: \"%1\" at line %2, col %3)").arg(xml.errorString()).arg(xml.lineNumber()).arg(xml.columnNumber());
+		error = tr("Not a valid SuperEqonomize file (XML parse error: \"%1\" at line %2, col %3)").arg(xml.errorString()).arg(xml.lineNumber()).arg(xml.columnNumber());
 		return false;
 	}
 	if(xml.name() != XML_COMPARE_CONST_CHAR("EqonomizeDoc")) {
@@ -1796,7 +1796,7 @@ QString Budget::syncFile(QString filename, QString &errors, int synced_revision)
 	}
 
 	QXmlStreamReader xml(&file);
-	if(!xml.readNextStartElement()) return tr("Not a valid Eqonomize! file (XML parse error: \"%1\" at line %2, col %3)").arg(xml.errorString()).arg(xml.lineNumber()).arg(xml.columnNumber());
+	if(!xml.readNextStartElement()) return tr("Not a valid SuperEqonomize file (XML parse error: \"%1\" at line %2, col %3)").arg(xml.errorString()).arg(xml.lineNumber()).arg(xml.columnNumber());
 	if(xml.name() != XML_COMPARE_CONST_CHAR("EqonomizeDoc")) return tr("Invalid root element %1 in XML document").arg(xml.name().toString());
 
 	/*QString s_version = xml.attributes().value("version").toString();

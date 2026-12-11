@@ -2479,6 +2479,10 @@ class AccountsListView : public EqonomizeTreeWidget {
 		}
 };
 
+static QString documentWindowTitle(const QString &documentName) {
+	return documentName + "[*] — " + QApplication::applicationDisplayName();
+}
+
 Eqonomize::Eqonomize() : QMainWindow() {
 
 	mainwin = this;
@@ -2530,7 +2534,7 @@ Eqonomize::Eqonomize() : QMainWindow() {
 
 	budget = new Budget();
 
-	setWindowTitle(tr("Untitled") + "[*]");
+	setWindowTitle(documentWindowTitle(tr("Untitled")));
 
 	QSettings settings;
 	settings.beginGroup("GeneralOptions");
@@ -6240,7 +6244,7 @@ void Eqonomize::createDefaultBudget() {
 		if(first_run) adjust_contents = true;
 	}
 	current_url = "";
-	setWindowTitle(tr("Untitled") + "[*]");
+	setWindowTitle(documentWindowTitle(tr("Untitled")));
 	ActionFileReload->setEnabled(false);
 	QSettings settings;
 	settings.beginGroup("GeneralOptions");
@@ -6410,7 +6414,7 @@ bool Eqonomize::openURL(const QUrl& url, bool merge) {
 	}
 
 	if(!merge) {
-		setWindowTitle(url.fileName() + "[*]");
+		setWindowTitle(documentWindowTitle(url.fileName()));
 		current_url = url;
 		ActionFileReload->setEnabled(true);
 		QSettings settings;
@@ -6676,7 +6680,7 @@ bool Eqonomize::saveURL(const QUrl& url, bool do_local_sync, bool do_cloud_sync,
 		QMessageBox::critical(parent, tr("Couldn't save file"), tr("Error saving %1: %2.").arg(url.toString()).arg(error));
 		return false;
 	}
-	setWindowTitle(url.fileName() + "[*]");
+	setWindowTitle(documentWindowTitle(url.fileName()));
 	current_url = url;
 	ActionFileReload->setEnabled(true);
 	QSettings settings;
@@ -6724,11 +6728,7 @@ void Eqonomize::importQIF() {
 }
 
 void Eqonomize::importEQZ() {
-	QMimeDatabase db;
-	QMimeType mime = db.mimeTypeForName("application/x-eqonomize");
-	QString filter_string;
-	if(mime.isValid()) filter_string = mime.filterString();
-	if(filter_string.isEmpty()) filter_string = tr("Eqonomize! Accounting File") + "(*.eqz)";
+	const QString filter_string = tr("SuperEqonomize Accounting File") + " (*.eqz)";
 	QString url = QFileDialog::getOpenFileName(this, QString(), current_url.isValid() ? current_url.adjusted(QUrl::RemoveFilename).toLocalFile() :
 #ifdef PACKAGE_PORTABLE
 	QCoreApplication::applicationDirPath() + "/user/"
@@ -8483,10 +8483,10 @@ void Eqonomize::showHelp() {
 	helpDialog->activateWindow();
 }
 void Eqonomize::reportBug() {
-	QDesktopServices::openUrl(QUrl("https://github.com/Eqonomize/Eqonomize/issues/new"));
+	QDesktopServices::openUrl(QUrl("https://github.com/rrnovaesjr/SuperEqonomize/issues/new"));
 }
 void Eqonomize::showAbout() {
-	QMessageBox::about(this, tr("About %1").arg(qApp->applicationDisplayName()), QString("<font size=+2><b>%1 v%4</b></font><br><font size=+1>%2</font><br><<font size=+1><i><a href=\"https://eqonomize.github.io/\">https://eqonomize.github.io/</a></i></font><br><br>Copyright © 2006-2008, 2014, 2016-2026 Hanna Knutsson<br>%3").arg(qApp->applicationDisplayName()).arg(tr("A personal accounting program")).arg(tr("License: GNU General Public License Version 3")).arg(qApp->applicationVersion()));
+	QMessageBox::about(this, tr("About %1").arg(qApp->applicationDisplayName()), QString("<font size=+2><b>%1 v%4</b></font><br><font size=+1>%2</font><br><font size=+1><i><a href=\"https://github.com/rrnovaesjr/SuperEqonomize\">https://github.com/rrnovaesjr/SuperEqonomize</a></i></font><br><br>Copyright © 2006-2008, 2014, 2016-2026 Hanna Knutsson<br>%3").arg(qApp->applicationDisplayName()).arg(tr("A personal accounting program")).arg(tr("License: GNU General Public License Version 3")).arg(qApp->applicationVersion()));
 }
 void Eqonomize::showAboutQt() {
 	QMessageBox::aboutQt(this);
@@ -8522,7 +8522,7 @@ bool Eqonomize::crashRecovery(QUrl url) {
 			}
 			current_url = url;
 			ActionFileReload->setEnabled(true);
-			setWindowTitle(current_url.fileName() + "[*]");
+			setWindowTitle(documentWindowTitle(current_url.fileName()));
 			QFile autosaveFile(autosaveFileName);
 			autosaveFile.remove();
 			if(!cr_tmp_file.isEmpty()) {
@@ -8754,7 +8754,7 @@ void Eqonomize::fileNew() {
 	if(current_url.isEmpty()) new_currency = budget->resetDefaultCurrency();
 
 	current_url = "";
-	setWindowTitle(tr("Untitled") + "[*]");
+	setWindowTitle(documentWindowTitle(tr("Untitled")));
 	ActionFileReload->setEnabled(false);
 	QSettings settings;
 	settings.beginGroup("GeneralOptions");
@@ -8781,11 +8781,7 @@ void Eqonomize::fileNew() {
 
 void Eqonomize::fileOpen() {
 	if(!askSave()) return;
-	QMimeDatabase db;
-	QMimeType mime = db.mimeTypeForName("application/x-eqonomize");
-	QString filter_string;
-	if(mime.isValid()) filter_string = mime.filterString();
-	if(filter_string.isEmpty()) filter_string = tr("Eqonomize! Accounting File") + "(*.eqz)";
+	const QString filter_string = tr("SuperEqonomize Accounting File") + " (*.eqz)";
 	QString url = QFileDialog::getOpenFileName(this, QString(), current_url.isValid() ? current_url.adjusted(QUrl::RemoveFilename).toLocalFile() : QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QString("/"), filter_string);
 	if(!url.isEmpty()) openURL(QUrl::fromLocalFile(url));
 }
@@ -8811,19 +8807,9 @@ bool Eqonomize::fileSaveAs() {
 }
 bool Eqonomize::saveAs(bool do_local_sync, bool do_cloud_sync, QWidget *parent) {
 	if(!parent) parent = this;
-	QMimeDatabase db;
-	QMimeType mime = db.mimeTypeForName("application/x-eqonomize");
-	QString filter_string;
-	QString suffix;
-	if(mime.isValid()) {
-		filter_string = mime.filterString();
-		suffix = mime.preferredSuffix();
-	}
-	if(filter_string.isEmpty()) filter_string = "Eqonomize! Accounting File (*.eqz)";
-	if(suffix.isEmpty()) suffix = "eqz";
 	QFileDialog fileDialog(parent);
-	fileDialog.setNameFilter(filter_string);
-	fileDialog.setDefaultSuffix(suffix);
+	fileDialog.setNameFilter(tr("SuperEqonomize Accounting File") + " (*.eqz)");
+	fileDialog.setDefaultSuffix("eqz");
 	fileDialog.setAcceptMode(QFileDialog::AcceptSave);
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 6, 0))
 	fileDialog.setSupportedSchemes(QStringList("file"));
@@ -8836,7 +8822,7 @@ bool Eqonomize::saveAs(bool do_local_sync, bool do_cloud_sync, QWidget *parent) 
 #else
 		fileDialog.setDirectory(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
 #endif
-		fileDialog.selectFile(QString("budget.") + suffix);
+		fileDialog.selectFile("budget.eqz");
 	}
 	if(fileDialog.exec()) {
 		QList<QUrl> urls = fileDialog.selectedUrls();

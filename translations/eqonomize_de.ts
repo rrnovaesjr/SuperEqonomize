@@ -2566,8 +2566,8 @@ Was wollen Sie mit diesen tun?</translation>
         <location filename="../src/budget.cpp" line="1611"/>
         <location filename="../src/budget.cpp" line="1642"/>
         <location filename="../src/budget.cpp" line="1799"/>
-        <source>Not a valid Eqonomize! file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
-        <translation>Keine gültige Eqonomize!-Datei (XML-Analysefehler: &quot;%1&quot; in der Zeile %2, Spalte %3)</translation>
+        <source>Not a valid SuperEqonomize file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
+        <translation>Keine gültige SuperEqonomize-Datei (XML-Analysefehler: &quot;%1&quot; in der Zeile %2, Spalte %3)</translation>
     </message>
     <message>
         <location filename="../src/budget.cpp" line="471"/>
@@ -6762,8 +6762,8 @@ Bestätigen Sie, daß diese Transaktionen tatsächlich durchgeführt wurden (ode
     <message>
         <location filename="../src/eqonomize.cpp" line="6731"/>
         <location filename="../src/eqonomize.cpp" line="8788"/>
-        <source>Eqonomize! Accounting File</source>
-        <translation>Eqonomize! Buchhaltungsdatei</translation>
+        <source>SuperEqonomize Accounting File</source>
+        <translation>SuperEqonomize Buchhaltungsdatei</translation>
     </message>
     <message>
         <location filename="../src/eqonomize.cpp" line="8851"/>

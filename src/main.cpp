@@ -52,7 +52,7 @@ int main(int argc, char **argv) {
 	app.setStyle("Fusion");
 #endif
 	app.setApplicationName("eqonomize");
-	app.setApplicationDisplayName("Eqonomize!");
+	app.setApplicationDisplayName("SuperEqonomize");
 	app.setOrganizationName("Eqonomize");
 	app.setApplicationVersion(VERSION);
 	app.setStyleSheet("QComboBox {combobox-popup: 0}");

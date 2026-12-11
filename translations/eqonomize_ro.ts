@@ -3202,8 +3202,8 @@ i18n: file ./eqonomizeui.rc line 56
         <location filename="../src/budget.cpp" line="1611"/>
         <location filename="../src/budget.cpp" line="1642"/>
         <location filename="../src/budget.cpp" line="1799"/>
-        <source>Not a valid Eqonomize! file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
-        <translation type="unfinished">Nu este un fișier Eqonomize! valid (eroare procesare XML: „%1” la linia %2, col %3)</translation>
+        <source>Not a valid SuperEqonomize file (XML parse error: &quot;%1&quot; at line %2, col %3)</source>
+        <translation type="unfinished">Nu este un fișier SuperEqonomize valid (eroare procesare XML: „%1” la linia %2, col %3)</translation>
     </message>
     <message>
         <location filename="../src/budget.cpp" line="471"/>
@@ -7341,7 +7341,7 @@ Confirmați că s-au produs (sau că se vor produce astăzi).</translation>
     <message>
         <location filename="../src/eqonomize.cpp" line="6731"/>
         <location filename="../src/eqonomize.cpp" line="8788"/>
-        <source>Eqonomize! Accounting File</source>
+        <source>SuperEqonomize Accounting File</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
