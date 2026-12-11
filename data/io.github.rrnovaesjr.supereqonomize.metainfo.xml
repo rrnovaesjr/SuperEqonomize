@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop">
- <id>io.github.eqonomize.eqonomize</id>
+ <id>io.github.rrnovaesjr.supereqonomize</id>
  <metadata_license>CC0-1.0</metadata_license>
  <project_license>GPL-3.0+</project_license>
  <name>SuperEqonomize</name>
@@ -31,9 +31,9 @@
   <kudo>ModernToolkit</kudo>
   <kudo>UserDocs</kudo>
  </kudos>
- <launchable type="desktop-id">eqonomize.desktop</launchable>
+ <launchable type="desktop-id">io.github.rrnovaesjr.supereqonomize.desktop</launchable>
  <provides>
-  <binary>eqonomize</binary>
+  <binary>supereqonomize</binary>
  </provides>
  <translation type="qt">eqonomize</translation>
  <releases>

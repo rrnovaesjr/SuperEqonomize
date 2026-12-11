@@ -6,6 +6,7 @@ GenericName[de]=Buchhaltung
 GenericName[ro]=Contabilitate Personala
 GenericName[pt_BR]=Contabilidade Pessoal
 Exec=supereqonomize %U
+StartupWMClass=supereqonomize
 Icon=eqonomize
 Type=Application
 MimeType=application/x-eqonomize;
