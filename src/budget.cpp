@@ -288,7 +288,15 @@ Budget::Budget() {
 	QSettings settings;
 	slang = settings.value("GeneralOptions/language", QString()).toString();
 }
-Budget::~Budget() {}
+Budget::~Budget() {
+	clear();
+	// clear() preserves the balancing account and currencies for the next document.
+	accounts.clear();
+	assetsAccounts.clear();
+	currencies.clear();
+	delete null_incomes_account;
+	delete o_sync;
+}
 
 qlonglong Budget::getNewId() {
 	last_id++;
