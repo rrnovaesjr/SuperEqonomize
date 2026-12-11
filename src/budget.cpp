@@ -583,11 +583,13 @@ QString Budget::loadECBData(QByteArray data) {
 						}
 						xml.skipCurrentElement();
 					}
+				} else {
+					xml.skipCurrentElement();
 				}
-				xml.skipCurrentElement();
 			}
+		} else {
+			xml.skipCurrentElement();
 		}
-		xml.skipCurrentElement();
 	}
 
 	if(!had_data) return tr("No exchange rates found.");
