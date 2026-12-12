@@ -1,40 +1,91 @@
 require 'date'
 require 'fileutils'
+require 'json'
 require 'open3'
 require 'tmpdir'
 
 class DesktopApplication
   TIMEOUT_SECONDS = 10
-  FIXTURE = File.expand_path('../../fixtures/acceptance.eqz', __dir__)
+  FIXTURES = File.expand_path('../../fixtures', __dir__)
+  DRIVER = File.expand_path('../../../../build/acceptance-driver', __dir__)
   EXECUTABLE = File.expand_path('../../../../supereqonomize', __dir__)
 
-  def start
-    executable = File.expand_path(ENV.fetch('SUPEREQONOMIZE_BIN', EXECUTABLE))
-    raise "Build the application first. Executable not found: #{executable}" unless File.executable?(executable)
-    raise 'Run Cucumber under xvfb-run to provide an X11 display.' if ENV['DISPLAY'].to_s.empty?
+  def start(fixture = 'acceptance.eqz', driver: false)
+    @executable = File.expand_path(ENV.fetch('SUPEREQONOMIZE_BIN', EXECUTABLE))
+    raise "Build the application first. Executable not found: #{@executable}" unless File.executable?(@executable)
+    raise 'Run Cucumber under xvfb-run to provide an X11 display.' if !driver && ENV['DISPLAY'].to_s.empty?
 
     @profile = Dir.mktmpdir('supereqonomize-acceptance-')
     @log = File.join(@profile, 'application.log')
-    document = File.join(@profile, File.basename(FIXTURE))
-    FileUtils.cp(FIXTURE, document)
-    @pid = Process.spawn(profile_environment, executable, document, out: @log, err: [:child, :out])
+    @document = File.join(@profile, File.basename(fixture))
+    FileUtils.cp(File.join(FIXTURES, fixture), @document)
+    @environment = profile_environment
+    @driver = driver
+    if driver
+      raise 'Build the acceptance driver first (see README.md).' unless File.file?(File.join(DRIVER, 'generic/libbudgetdriver.so'))
 
-    title = "^#{Regexp.escape(File.basename(document))}"
-    @window = wait_for('the test document window') do
-      fail_with_log("The application exited before opening the document (#{@status}).") if exit_status
-      output, _, status = Open3.capture3('xdotool', 'search', '--all', '--onlyvisible',
-                                        '--pid', @pid.to_s, '--name', title)
-      output.lines.first&.strip if status.success?
+      @environment.merge!('QT_QPA_PLATFORM' => 'offscreen', 'QT_PLUGIN_PATH' => DRIVER)
     end
+    launch
   end
 
   def press(shortcut)
+    return command('key', shortcut) if @driver
+
     run_xdotool('windowfocus', @window)
     run_xdotool('key', '--clearmodifiers', shortcut)
   end
 
+  def window_title
+    command('inspect')['title'].to_s
+  end
+
+  def fill_expense(description, amount)
+    press('ctrl+e')
+    wait_for('the New Expense dialog') { window_title.start_with?('New Expense') }
+    press('ctrl+a')
+    command('type', description)
+    press('Tab')
+    press('ctrl+a')
+    command('type', amount)
+  end
+
+  def close_expense_dialog(button)
+    click_accessible_control(button)
+    wait_for('the New Expense dialog to close') { window_title.start_with?(File.basename(@document)) }
+  end
+
+  def save
+    previous_contents = File.binread(@document)
+    press('ctrl+s')
+    wait_for('the budget to be saved') { File.binread(@document) != previous_contents }
+  end
+
+  def reopen
+    press('ctrl+q')
+    expect_successful_exit
+    launch
+  end
+
+  def view_rows(tab, heading)
+    click_accessible_control(tab)
+    wait_for("the #{heading} table") do
+      table = command('inspect').fetch('tables').find { |item| item.fetch('headers').include?(heading) }
+      next unless table
+
+      headers = table.fetch('headers')
+      rows = table.fetch('rows').map { |cells| headers.zip(cells).to_h }
+      rows if !block_given? || yield(rows)
+    end
+  end
+
   def screenshot(filename, target: @window)
     path = File.join(@profile, filename)
+    if @driver
+      raise 'Screenshot capture failed' unless command('screenshot', path)['ok']
+      return path
+    end
+
     output, status = Open3.capture2e('import', '-window', target, path)
     raise "Screenshot capture failed: #{output.strip}" unless status.success? && File.size?(path)
 
@@ -64,10 +115,51 @@ class DesktopApplication
       end
     end
   ensure
+    @io&.close
     FileUtils.remove_entry(@profile) if @profile
   end
 
   private
+
+  def command(*args)
+    @io.puts(JSON.generate(args))
+    fail_with_log("Driver timed out on #{args.first}") unless IO.select([@io], nil, nil, TIMEOUT_SECONDS)
+    line = @io.gets
+    fail_with_log('Driver disconnected') unless line
+    reply = JSON.parse(line)
+    fail_with_log(reply['error']) if reply['error']
+    reply
+  rescue Errno::EPIPE
+    fail_with_log("Driver disconnected during #{args.first}")
+  end
+
+  def click_accessible_control(label)
+    center = wait_for("the #{label} control") { command('inspect').fetch('controls')[label] }
+    command('click', *center)
+  end
+
+  def launch
+    @status = nil
+    if @driver
+      @io&.close
+      @io = IO.popen(@environment, [@executable, '-plugin', 'budgetdriver', @document], 'r+', err: [@log, 'a'])
+      @pid = @io.pid
+      wait_for('the test document window') { window_title.start_with?(File.basename(@document)) }
+    else
+      @pid = Process.spawn(@environment, @executable, @document, out: [@log, 'a'], err: [:child, :out])
+      title = "^#{Regexp.escape(File.basename(@document))}"
+      @window = wait_for('the test document window') do
+        fail_with_log("The application exited before opening the document (#{@status}).") if exit_status
+        find_window(title)
+      end
+    end
+  end
+
+  def find_window(title)
+    output, _, status = Open3.capture3('xdotool', 'search', '--all', '--onlyvisible',
+                                      '--pid', @pid.to_s, '--name', title)
+    output.lines.first&.strip if status.success?
+  end
 
   def profile_environment
     config_dir = File.join(@profile, 'config', 'Eqonomize')
@@ -79,12 +171,18 @@ class DesktopApplication
     today = Date.today.iso8601
     File.write(File.join(config_dir, 'eqonomize.conf'), <<~INI)
       [GeneralOptions]
+      language=en
       lastVersionCheck=#{today}
       lastExchangeRatesUpdateTry=#{today}
     INI
 
     {
       'QT_QPA_PLATFORM' => 'xcb',
+      'SESSION_MANAGER' => nil,
+      'WAYLAND_DISPLAY' => nil,
+      'XDG_SESSION_TYPE' => 'x11',
+      'LC_ALL' => 'C.UTF-8',
+      'LANGUAGE' => 'en',
       'XDG_CONFIG_HOME' => File.dirname(config_dir),
       'XDG_DATA_HOME' => File.join(@profile, 'data'),
       'XDG_CACHE_HOME' => File.join(@profile, 'cache'),
