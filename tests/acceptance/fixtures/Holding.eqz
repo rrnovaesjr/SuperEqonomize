@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE EqonomizeDoc>
+<EqonomizeDoc version="1.5.14" revision="1" lastid="2">
+  <currency code="EUR"/>
+  <account name="Investments" id="1" revisions="1" currency="EUR" type="securities"/>
+  <security name="Sample Fund" id="2" revisions="1" account="1" type="mutual fund" initialshares="10">
+    <quotation date="2025-02-10" value="20.00"/>
+  </security>
+</EqonomizeDoc>
