@@ -10,7 +10,7 @@ class DesktopApplication
   DRIVER = File.expand_path('../../../../build/acceptance-driver', __dir__)
   EXECUTABLE = File.expand_path('../../../../supereqonomize', __dir__)
 
-  def start(fixture = 'acceptance.eqz', driver: false)
+  def start(fixture = 'acceptance.eqz', driver: false, initial_window: nil, today: nil)
     @executable = File.expand_path(ENV.fetch('SUPEREQONOMIZE_BIN', EXECUTABLE))
     raise "Build the application first. Executable not found: #{@executable}" unless File.executable?(@executable)
     raise 'Run Cucumber under xvfb-run to provide an X11 display.' if !driver && ENV['DISPLAY'].to_s.empty?
@@ -19,7 +19,13 @@ class DesktopApplication
     @log = File.join(@profile, 'application.log')
     @document = File.join(@profile, File.basename(fixture))
     FileUtils.cp(File.join(FIXTURES, fixture), @document)
-    @environment = profile_environment
+    @initial_window = initial_window
+    @environment = profile_environment(today || Date.today)
+    if today
+      contents = File.read(@document).gsub('{{today}}', today.iso8601).gsub('{{day}}', today.day.to_s)
+      File.write(@document, contents)
+      @environment['TZ'] = 'UTC'
+    end
     @driver = driver
     if driver
       raise 'Build the acceptance driver first (see README.md).' unless File.file?(File.join(DRIVER, 'generic/libbudgetdriver.so'))
@@ -94,8 +100,12 @@ class DesktopApplication
     launch
   end
 
-  def view_rows(tab, heading)
+  def view_rows(tab, heading, &condition)
     click(tab)
+    table_rows(heading, &condition)
+  end
+
+  def table_rows(heading)
     wait_for("the #{heading} table") do
       table = command('inspect').fetch('tables').find { |item| item.fetch('headers').include?(heading) }
       next unless table
@@ -166,7 +176,7 @@ class DesktopApplication
       @io&.close
       @io = IO.popen(@environment, [@executable, '-plugin', 'budgetdriver', @document], 'r+', err: [@log, 'a'])
       @pid = @io.pid
-      wait_for('the test document window') { window_title.start_with?(File.basename(@document)) }
+      wait_for_window(@initial_window || File.basename(@document))
     else
       @pid = Process.spawn(@environment, @executable, @document, out: [@log, 'a'], err: [:child, :out])
       title = "^#{Regexp.escape(File.basename(@document))}"
@@ -183,17 +193,18 @@ class DesktopApplication
     output.lines.first&.strip if status.success?
   end
 
-  def profile_environment
+  def profile_environment(date)
     config_dir = File.join(@profile, 'config', 'Eqonomize')
     runtime_dir = File.join(@profile, 'runtime')
     FileUtils.mkdir_p(config_dir)
     Dir.mkdir(runtime_dir, 0o700)
 
     # Keep background update checks from interrupting the test window.
-    today = Date.today.iso8601
+    today = date.iso8601
     File.write(File.join(config_dir, 'eqonomize.conf'), <<~INI)
       [GeneralOptions]
       language=en
+      scheduleConfirmationTime=00:00:00
       lastVersionCheck=#{today}
       lastExchangeRatesUpdateTry=#{today}
     INI

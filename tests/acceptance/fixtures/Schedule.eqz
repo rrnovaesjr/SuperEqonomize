@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE EqonomizeDoc>
+<EqonomizeDoc version="1.5.14" revision="1" lastid="3">
+  <currency code="EUR"/>
+  <account name="Checking" id="1" revisions="1" currency="EUR" initialbalance="100.00" type="current"/>
+  <category name="Utilities" id="2" revisions="1" type="expenses"/>
+  <schedule id="3" revisions="1">
+    <transaction type="expense" date="{{today}}" description="Internet" cost="25.00" category="2" from="1"/>
+    <recurrence type="monthly" startdate="{{today}}" day="{{day}}" frequency="1"/>
+  </schedule>
+</EqonomizeDoc>
