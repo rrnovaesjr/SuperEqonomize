@@ -33,6 +33,18 @@ class DesktopApplication
     run_xdotool('key', '--clearmodifiers', shortcut)
   end
 
+  def screenshot(filename, target: @window)
+    path = File.join(@profile, filename)
+    output, status = Open3.capture2e('import', '-window', target, path)
+    raise "Screenshot capture failed: #{output.strip}" unless status.success? && File.size?(path)
+
+    path
+  end
+
+  def log_path
+    @log if @log && File.file?(@log)
+  end
+
   def expect_successful_exit
     status = wait_for('the application to exit') { exit_status }
     fail_with_log("The application exited unsuccessfully (#{status}).") unless status.success?
