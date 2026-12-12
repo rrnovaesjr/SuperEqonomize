@@ -40,6 +40,12 @@ class DesktopApplication
     command('inspect')['title'].to_s
   end
 
+  def write_statement(contents)
+    path = File.join(@profile, "statement.csv")
+    File.write(path, contents + "\n")
+    path
+  end
+
   def choose_action(label)
     command('action', label)
   end
