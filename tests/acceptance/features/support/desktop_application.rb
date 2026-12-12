@@ -40,6 +40,10 @@ class DesktopApplication
     command('inspect')['title'].to_s
   end
 
+  def choose_action(label)
+    command('action', label)
+  end
+
   def type_text(text)
     command('type', text)
   end

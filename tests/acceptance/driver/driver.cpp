@@ -1,3 +1,4 @@
+#include <QAction>
 #include <QTimer>
 #include <QAccessible>
 #include <QApplication>
@@ -38,6 +39,10 @@ void snapshot(QAccessibleInterface *node, QJsonObject &controls, QJsonArray &tab
 
 QJsonObject execute(const QJsonArray &request) {
     auto window = QApplication::activeWindow();
+    if (auto modal = QApplication::activeModalWidget()) {
+        if (window != modal) QApplication::setActiveWindow(modal);
+        window = modal;
+    }
     // The offscreen platform has no window manager to restore focus after a dialog.
     if (!window) {
         for (auto candidate : QApplication::topLevelWidgets()) {
@@ -57,6 +62,15 @@ QJsonObject execute(const QJsonArray &request) {
         QJsonArray tables;
         snapshot(QAccessible::queryAccessibleInterface(window), controls, tables);
         return {{"title", window->windowTitle()}, {"controls", controls}, {"tables", tables}};
+    }
+    if (command == "action") {
+        for (auto action : window->findChildren<QAction *>()) {
+            if (action->text().remove('&') == value && action->isEnabled() && action->isVisible()) {
+                QTimer::singleShot(0, action, &QAction::trigger);
+                return {{"ok", true}};
+            }
+        }
+        return {{"error", "Unavailable action: " + value}};
     }
     if (command == "click") {
         QPoint point(request.at(1).toInt(), request.at(2).toInt());
