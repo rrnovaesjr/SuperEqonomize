@@ -76,7 +76,10 @@ QJsonObject execute(const QJsonArray &request) {
         QPoint point(request.at(1).toInt(), request.at(2).toInt());
         auto child = window->childAt(window->mapFromGlobal(point));
         if (!child) return {{"error", "No widget at click position"}};
-        QTest::mouseClick(child, Qt::LeftButton, Qt::NoModifier, child->mapFromGlobal(point));
+        // Finish buttons can open another modal dialog before returning.
+        QTimer::singleShot(0, child, [child, point] {
+            QTest::mouseClick(child, Qt::LeftButton, Qt::NoModifier, child->mapFromGlobal(point));
+        });
     } else if (command == "type") {
         if (!window->focusWidget()) return {{"error", "No focused field"}};
         QTest::keyClicks(window->focusWidget(), value);
