@@ -34,10 +34,12 @@ The tests do not require a graphical session, translations, or a build of the ap
 
 ## Acceptance tests on Linux
 
-Install Ruby, its development headers, a C build toolchain, Bundler, Xvfb, xauth, xdotool, and ImageMagick. On Ubuntu:
+Install Ruby, its development headers, a C build toolchain, Bundler, Xvfb, xauth,
+xdotool, ImageMagick, and Qt Test for the same Qt version as the application. On Ubuntu with Qt 5:
 
 ```sh
-sudo apt install build-essential ruby ruby-dev ruby-bundler xvfb xauth xdotool imagemagick
+sudo apt install build-essential ruby ruby-dev ruby-bundler xvfb xauth xdotool \
+  imagemagick qtbase5-dev
 ```
 
 Bundler needs the headers for the Ruby version it runs to build native gems such as BigDecimal and FFI.
@@ -48,6 +50,8 @@ Build the application from the repository root and run Cucumber on a virtual dis
 qmake COMPILE_RESOURCES=yes RCC_DIR=build
 lrelease ./*.pro
 make -j2
+mkdir -p build/acceptance-driver
+(cd build/acceptance-driver && qmake ../../tests/acceptance/driver && make -j2)
 cd tests/acceptance
 export BUNDLE_PATH="$PWD/../../build/acceptance-gems"
 bundle install
@@ -55,12 +59,20 @@ xvfb-run -a bundle exec cucumber --format progress \
   --format html --out ../../build/acceptance-report.html
 ```
 
-The first scenario opens a temporary test document and sends Ctrl+Q with xdotool.
-Open `build/acceptance-report.html` from the repository root to see the screenshot
-captured before the shortcut. Failed scenarios also attach the virtual display
-and application log when available.
-Each scenario uses a temporary application profile and socket directory. Set
-`SUPEREQONOMIZE_BIN` to an absolute path to test a different build.
+The window smoke test uses X11 and xdotool to send Ctrl+Q. The budget and
+expense scenarios load a test-only Qt plugin into the application process.
+It sends keyboard and mouse events with Qt Test and reads the visible widgets
+through Qt accessibility. Run these scenarios alone without Xvfb from
+`tests/acceptance` with the same `BUNDLE_PATH` as above.
+
+```sh
+bundle exec cucumber features/opening_budget.feature features/recording_expenses.feature
+```
+
+Open `build/acceptance-report.html` to see the smoke test screenshot and any
+failure screenshots and logs. Each scenario uses a temporary application
+profile and a copy of its fixture. Set `SUPEREQONOMIZE_BIN` to an absolute
+path to test a different build with the same Qt version.
 
 ### Writing Gherkin scenarios
 
