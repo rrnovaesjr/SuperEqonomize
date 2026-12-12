@@ -59,14 +59,14 @@ xvfb-run -a bundle exec cucumber --format progress \
   --format html --out ../../build/acceptance-report.html
 ```
 
-The window smoke test uses X11 and xdotool to send Ctrl+Q. The budget and
-expense scenarios load a test-only Qt plugin into the application process.
+The window smoke test uses X11 and xdotool to send Ctrl+Q. The other
+scenarios load a test-only Qt plugin into the application process.
 It sends keyboard and mouse events with Qt Test and reads the visible widgets
 through Qt accessibility. Run these scenarios alone without Xvfb from
 `tests/acceptance` with the same `BUNDLE_PATH` as above.
 
 ```sh
-bundle exec cucumber features/opening_budget.feature features/recording_expenses.feature
+bundle exec cucumber --exclude window_driver.feature
 ```
 
 Open `build/acceptance-report.html` to see the smoke test screenshot and any

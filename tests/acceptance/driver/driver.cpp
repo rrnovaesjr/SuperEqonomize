@@ -26,6 +26,10 @@ void snapshot(QAccessibleInterface *node, QJsonObject &controls, QJsonArray &tab
             QJsonArray cells;
             for (int col = 0; col < table->columnCount(); ++col) {
                 auto cell = table->cellAt(row, col);
+                if (col == 0 && cell && !cell->state().invisible && !cell->rect().isEmpty()) {
+                    QPoint center = cell->rect().center();
+                    controls["row:" + cell->text(QAccessible::Name)] = QJsonArray{center.x(), center.y()};
+                }
                 cells.append(cell ? cell->text(QAccessible::Name) : QString());
             }
             rows.append(cells);
