@@ -32,6 +32,43 @@ The suite sources live in `tests/unit/`, and each suite builds in its own direct
 Use `make test-<suite>` to run a single suite, for example `make test-currency`.
 The tests do not require a graphical session, translations, or a build of the application.
 
+## Acceptance tests on Linux
+
+Install Ruby, its development headers, a C build toolchain, Bundler, Xvfb, xauth, xdotool, and ImageMagick. On Ubuntu:
+
+```sh
+sudo apt install build-essential ruby ruby-dev ruby-bundler xvfb xauth xdotool imagemagick
+```
+
+Bundler needs the headers for the Ruby version it runs to build native gems such as BigDecimal and FFI.
+
+Build the application from the repository root and run Cucumber on a virtual display:
+
+```sh
+qmake COMPILE_RESOURCES=yes RCC_DIR=build
+lrelease ./*.pro
+make -j2
+cd tests/acceptance
+export BUNDLE_PATH="$PWD/../../build/acceptance-gems"
+bundle install
+xvfb-run -a bundle exec cucumber --format progress \
+  --format html --out ../../build/acceptance-report.html
+```
+
+The first scenario opens a temporary test document and sends Ctrl+Q with xdotool.
+Open `build/acceptance-report.html` from the repository root to see the screenshot
+captured before the shortcut. Failed scenarios also attach the virtual display
+and application log when available.
+Each scenario uses a temporary application profile and socket directory. Set
+`SUPEREQONOMIZE_BIN` to an absolute path to test a different build.
+
+### Writing Gherkin scenarios
+
+Describe one behavior per scenario. Use Given for context, When for the action
+under test, and Then for an observable result. Keep incidental selectors and
+click sequences in the step definitions. Consult the examples when writing or
+reviewing scenarios. [BDD 101: Writing Good Gherkin](https://automationpanda.com/2017/01/30/bdd-101-writing-good-gherkin/)
+
 ## Features
 * Bookkeeping
   * Bookkeeping by double entry
