@@ -40,6 +40,23 @@ class DesktopApplication
     command('inspect')['title'].to_s
   end
 
+  def type_text(text)
+    command('type', text)
+  end
+
+  def wait_for_window(title)
+    wait_for(title) { window_title.start_with?(title) }
+  end
+
+  def wait_for_document
+    wait_for_window(File.basename(@document))
+  end
+
+  def click(label)
+    center = wait_for("the #{label} control") { command('inspect').fetch('controls')[label] }
+    command('click', *center)
+  end
+
   def fill_expense(description, amount)
     press('ctrl+e')
     wait_for('the New Expense dialog') { window_title.start_with?('New Expense') }
@@ -51,7 +68,7 @@ class DesktopApplication
   end
 
   def close_expense_dialog(button)
-    click_accessible_control(button)
+    click(button)
     wait_for('the New Expense dialog to close') { window_title.start_with?(File.basename(@document)) }
   end
 
@@ -68,7 +85,7 @@ class DesktopApplication
   end
 
   def view_rows(tab, heading)
-    click_accessible_control(tab)
+    click(tab)
     wait_for("the #{heading} table") do
       table = command('inspect').fetch('tables').find { |item| item.fetch('headers').include?(heading) }
       next unless table
@@ -131,11 +148,6 @@ class DesktopApplication
     reply
   rescue Errno::EPIPE
     fail_with_log("Driver disconnected during #{args.first}")
-  end
-
-  def click_accessible_control(label)
-    center = wait_for("the #{label} control") { command('inspect').fetch('controls')[label] }
-    command('click', *center)
   end
 
   def launch
