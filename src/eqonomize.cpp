@@ -6770,8 +6770,10 @@ void Eqonomize::checkAvailableVersion_readdata() {
 	sbuffer = sbuffer.right(sbuffer.length() - (i + 1)).trimmed();
 	QSettings settings;
 	settings.beginGroup("GeneralOptions");
+	// CURRENT_VERSIONS reports upstream Eqonomize releases.
+	static constexpr char upstreamVersion[] = "1.5.14";
 	QByteArray old_version = settings.value("lastVersionFound").toByteArray();
-	if(old_version.isEmpty()) old_version = VERSION;
+	if(old_version.isEmpty()) old_version = upstreamVersion;
 	bool b = false;
 	while(sbuffer != old_version) {
 		QList<QByteArray> version_parts_new = sbuffer.split('.');
@@ -6796,10 +6798,10 @@ void Eqonomize::checkAvailableVersion_readdata() {
 			if(i == version_parts_old.size() || version_parts_new[i].toInt() > version_parts_old[i].toInt()) {b = true; break;}
 			else if(version_parts_new[i].toInt() < version_parts_old[i].toInt()) break;
 		}
-		if(b && old_version != VERSION) {
+		if(b && old_version != upstreamVersion) {
 			b = false;
 			settings.setValue("lastVersionFound", sbuffer);
-			old_version = VERSION;
+			old_version = upstreamVersion;
 		} else {
 			break;
 		}

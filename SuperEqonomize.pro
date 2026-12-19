@@ -1,4 +1,13 @@
-VERSION = 1.5.14
+APP_VERSION = $$cat($$PWD/VERSION)
+component = (0|[1-9][0-9]*)
+!count(APP_VERSION, 1)|!contains(APP_VERSION, ^$${component}[.]$${component}[.]$${component}(-SNAPSHOT)?$): error("Expected X.Y.Z or X.Y.Z-SNAPSHOT in VERSION")
+VERSION = $$section(APP_VERSION, -, 0, 0)
+# Regenerate the header on version changes, including incremental builds.
+QMAKE_INTERNAL_INCLUDED_FILES += $$PWD/VERSION
+version_header = "static constexpr char appVersion[] = \"$$APP_VERSION\";"
+!write_file($$OUT_PWD/build/appversion.h, version_header): error("Cannot generate appversion.h")
+INCLUDEPATH += $$OUT_PWD/build
+
 isEmpty(PREFIX) {
 	PREFIX = /usr/local
 }
@@ -89,7 +98,6 @@ DEFINES += TRANSLATIONS_DIR=\\\"$$TRANSLATIONS_DIR\\\"
 DEFINES += DOCUMENTATION_DIR=\\\"$$DOCUMENTATION_DIR\\\"
 DEFINES += DATA_DIR=\\\"$$DATA_DIR\\\"
 DEFINES += ICON_DIR=\\\"$$ICON_DIR\\\"
-DEFINES += VERSION=\\\"$$VERSION\\\"
 
 HEADERS += src/account.h \
            src/accountcombobox.h \

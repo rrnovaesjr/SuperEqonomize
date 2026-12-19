@@ -48,6 +48,9 @@
 
 #include "recurrence.h"
 
+// Older XML versions trigger migrations when a budget is reopened.
+static constexpr char xmlFormatVersion[] = "1.5.14";
+
 void read_id(QXmlStreamAttributes *attr, qlonglong &id, int &rev1, int &rev2) {
 	id = attr->value("id").toLongLong();
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
@@ -480,7 +483,7 @@ void Budget::loadCurrenciesFile(QString filename, bool is_local) {
 		return;
 	}
 
-	bool oldversion = (xml.attributes().value("version").toString() != QString(VERSION));
+	bool oldversion = (xml.attributes().value("version").toString() != QString(xmlFormatVersion));
 
 	int currency_errors = 0;
 
@@ -840,7 +843,7 @@ QString Budget::saveCurrencies() {
 
 	xml.writeStartDocument();
 	xml.writeStartElement("Eqonomize");
-	xml.writeAttribute("version", VERSION);
+	xml.writeAttribute("version", xmlFormatVersion);
 
 	for(CurrencyList<Currency*>::const_iterator it = currencies.constBegin(); it != currencies.constEnd(); ++it) {
 		Currency *currency = *it;
@@ -2501,7 +2504,7 @@ QString Budget::saveFile(QString filename, QFile::Permissions permissions, bool 
 	xml.writeStartDocument();
 	xml.writeDTD("<!DOCTYPE EqonomizeDoc>");
 	xml.writeStartElement("EqonomizeDoc");
-	xml.writeAttribute("version", VERSION);
+	xml.writeAttribute("version", xmlFormatVersion);
 	xml.writeAttribute("revision", QString::number(i_revision));
 	xml.writeAttribute("lastid", QString::number(last_id));
 

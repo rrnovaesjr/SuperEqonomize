@@ -40,6 +40,7 @@
 
 #include <locale.h>
 
+#include "appversion.h"
 #include "budget.h"
 #include "eqonomize.h"
 
@@ -57,7 +58,7 @@ int main(int argc, char **argv) {
 	app.setDesktopFileName("io.github.rrnovaesjr.supereqonomize");
 #endif
 	app.setOrganizationName("Eqonomize");
-	app.setApplicationVersion(VERSION);
+	app.setApplicationVersion(appVersion);
 	app.setStyleSheet("QComboBox {combobox-popup: 0}");
 
 #ifdef PACKAGE_PORTABLE
@@ -120,6 +121,7 @@ int main(int argc, char **argv) {
 	parser->addOption(sOption);
 	parser->addPositionalArgument("url", QApplication::tr("Document to open"), "[url]");
 	parser->addHelpOption();
+	parser->addVersionOption();
 	parser->process(app);
 
 #ifdef PACKAGE_PORTABLE
