@@ -1,0 +1,69 @@
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential dpkg-dev qtbase5-dev qttools5-dev-tools \
+            libqt5charts5-dev libqt5svg5 ruby ruby-dev ruby-bundler xvfb xauth xdotool imagemagick
+      - name: Build application and test driver
+        run: |
+          mkdir -p build/acceptance-driver
+          lrelease SuperEqonomize.pro
+          qmake COMPILE_RESOURCES=yes RCC_DIR=build PREFIX=/usr
+          make -j2 2>&1 | tee build/compile.log
+          cd build/acceptance-driver
+          qmake ../../tests/acceptance/driver
+          make -j2
+      - name: Run Qt Test
+        run: xvfb-run -a make -j2 test 2>&1 | tee build/unit.log
+      - name: Run Cucumber serially
+        working-directory: tests/acceptance
+        env:
+          BUNDLE_FROZEN: 'true'
+          BUNDLE_PATH: ${{ github.workspace }}/build/acceptance-gems
+        run: |
+          bundle install
+          xvfb-run -a bundle exec cucumber --publish-quiet --format progress \
+            --format html --out ../../build/acceptance-report.html 2>&1 | tee ../../build/acceptance.log
+      - name: Build Ubuntu package and checksum
+        run: packaging/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diagnostics-${{ github.run_attempt }}
+          path: |
+            build/*.log
+            build/acceptance-report.html
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-22.04-amd64-${{ github.run_attempt }}
+          path: build/packages/
+          if-no-files-found: error
+          retention-days: 7
