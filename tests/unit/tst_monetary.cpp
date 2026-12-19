@@ -120,7 +120,7 @@ void MonetaryTest::fixupRoundsToConfiguredPrecision() {
 }
 
 int main(int argc, char **argv) {
-	qputenv("QT_QPA_PLATFORM", "offscreen");
+	if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
 	QLocale::setDefault(QLocale::c());
 	return runWithTemporaryProfile<MonetaryTest, QApplication>(argc, argv);
 }

@@ -32,6 +32,15 @@ The suite sources live in `tests/unit/`, and each suite builds in its own direct
 Use `make test-<suite>` to run a single suite, for example `make test-currency`.
 The tests do not require a graphical session, translations, or a build of the application.
 
+### Memory checks on Linux
+
+After running qmake, install Valgrind (`sudo apt install valgrind` on Ubuntu)
+and run `scripts/memcheck.sh`. This runs every Qt unit suite under Memcheck.
+Invalid memory accesses, other Memcheck errors and definitely or indirectly
+lost allocations fail the build. Possible leaks are reported for review.
+Find each report in `build/unit-tests/<suite>/memcheck.log` or download the
+diagnostics artifact from GitHub Actions.
+
 ## Acceptance tests on Linux
 
 Install Ruby, its development headers, a C build toolchain, Bundler, Xvfb, xauth,
