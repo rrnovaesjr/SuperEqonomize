@@ -10,6 +10,10 @@ on:
         default: minor
         required: true
   workflow_call:
+    secrets:
+      RELEASE_APP_PRIVATE_KEY:
+        description: Optional when provided by the release-bot environment
+        required: false
     inputs:
       branch:
         type: string
@@ -101,6 +105,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/next-snapshot.yml
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
     with:
       release_tag: v${{ needs.plan.outputs.version }}
       increment: ${{ inputs.increment }}
