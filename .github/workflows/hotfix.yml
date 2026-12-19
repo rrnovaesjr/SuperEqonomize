@@ -1,0 +1,19 @@
+name: Hotfix
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch based on the latest stable tag
+        type: string
+        required: true
+
+jobs:
+  hotfix:
+    if: github.ref == 'refs/heads/master' && inputs.branch != ''
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/release.yml
+    with:
+      branch: ${{ inputs.branch }}
