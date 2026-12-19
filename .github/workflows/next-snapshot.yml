@@ -1,0 +1,77 @@
+name: Prepare next snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      increment:
+        description: Increment from the latest stable release
+        type: choice
+        options: [minor, major, patch]
+        default: minor
+        required: true
+  workflow_call:
+    inputs:
+      increment:
+        type: string
+        default: minor
+      release_tag:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: next-snapshot
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Prepare development version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INCREMENT: ${{ inputs.increment }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        shell: bash
+        run: |
+          latest=$(gh release view --json tagName --jq .tagName)
+          if [[ -n "$RELEASE_TAG" && "$RELEASE_TAG" != "$latest" ]]; then
+            echo "Expected $RELEASE_TAG but latest release is $latest" >&2
+            exit 1
+          fi
+          python3 - "$latest" "$INCREMENT" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          tag, increment = sys.argv[1:]
+          version = Path("VERSION")
+          number = r"(?:0|[1-9][0-9]*)"
+          pattern = rf"{number}\.{number}\.{number}"
+          if not re.fullmatch("v" + pattern, tag):
+              sys.exit("Expected a stable vX.Y.Z release")
+          if not re.fullmatch(pattern + "-SNAPSHOT", version.read_text().strip()):
+              sys.exit("Expected a development snapshot on master")
+          major, minor, patch = map(int, tag[1:].split("."))
+          targets = {
+              "major": (major + 1, 0, 0),
+              "minor": (major, minor + 1, 0),
+              "patch": (major, minor, patch + 1),
+          }
+          if increment not in targets:
+              sys.exit("Choose major, minor or patch")
+          version.write_text(".".join(map(str, targets[increment])) + "-SNAPSHOT\n")
+          PY
+          if git diff --quiet -- VERSION; then
+            echo "Already at $(cat VERSION)"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: Prepare $(cat VERSION)" -- VERSION
+          # Push with checkout's GITHUB_TOKEN so this commit cannot start push workflows.
+          git push origin HEAD:refs/heads/master
