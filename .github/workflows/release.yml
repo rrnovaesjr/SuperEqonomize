@@ -51,8 +51,22 @@ jobs:
       version: ${{ needs.plan.outputs.version }}
       stage: stable
 
+  verify-bot:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: release-bot
+    permissions: {}
+    steps:
+      - name: Create release bot token
+        id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+
   publish:
-    needs: [plan, stable]
+    needs: [plan, stable, verify-bot]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -76,7 +90,7 @@ jobs:
     if: inputs.branch == ''
     needs: [plan, publish]
     permissions:
-      contents: write
+      contents: read
     uses: ./.github/workflows/next-snapshot.yml
     with:
       release_tag: v${{ needs.plan.outputs.version }}
@@ -85,15 +99,32 @@ jobs:
   integrate:
     if: inputs.branch != ''
     needs: [plan, publish]
+    environment: release-bot
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
     steps:
+      - name: Create release bot token
+        id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           ref: master
+          token: ${{ steps.bot.outputs.token }}
           fetch-depth: 0
+      - name: Configure release bot identity
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          SLUG: ${{ steps.bot.outputs.app-slug }}
+        run: |
+          bot_id=$(gh api "/users/$SLUG[bot]" --jq .id)
+          git config user.name "$SLUG[bot]"
+          git config user.email "$bot_id+$SLUG[bot]@users.noreply.github.com"
       - env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ needs.plan.outputs.source }}

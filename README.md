@@ -183,10 +183,31 @@ that number was just released, in which case it advances one patch.
 Conflicts or rejected master pushes trigger a review PR from a branch pinned
 to the tested source. Keep master's development version when resolving it.
 
-Allow GitHub Actions to create pull requests and ensure repository rules
-permit the intended bot pushes and tags. Bot pushes with GITHUB_TOKEN do not
-trigger ordinary push checks. Run **Build and test** manually on master to
-verify the integration. For a failed upload or follow-up job, rerun failed
+### Release bot setup
+
+1. Register a private GitHub App under Developer settings. Use the repository
+   URL as its homepage, disable webhooks and grant repository Contents read
+   and write access. Install it only on SuperEqonomize.
+2. In repository Settings → Environments, create `release-bot`. Allow deployments
+   only from the `master` branch. Set the environment variable
+   `RELEASE_APP_CLIENT_ID` to the app's client ID and the environment secret
+   `RELEASE_APP_PRIVATE_KEY` to the entire generated PEM file. Keep the key
+   out of Git and chat.
+3. Add the installed app to the bypass list of the applicable master rulesets
+   with **Always allow**. Check any separate branch protections. Keep unrelated
+   protections such as force-push restrictions in separate rulesets without
+   this bypass.
+4. Allow GitHub Actions to create pull requests for conflict recovery.
+   The built-in token still publishes tags and releases, so verify tag rules
+   allow it to create release tags.
+
+The release checks app authentication before publication. Snapshot and hotfix
+commits pushed directly to master include `[skip ci]`. Run **Build and test**
+manually on master to check the merged result. A skipped push does not
+satisfy required checks. The hotfix fallback PR uses the original source
+commit without adding a skip instruction.
+
+For a failed upload or follow-up job, rerun failed
 jobs in the same run to reuse the selected commits and artifacts. Run
 `tests/release/dry-run.sh` locally to exercise publication and integration
 with a temporary remote and simulated GitHub responses.
