@@ -67,12 +67,21 @@ jobs:
 
   publish:
     needs: [plan, stable, verify-bot]
+    environment: release-bot
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - name: Create release bot token
+        id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
+          token: ${{ steps.bot.outputs.token }}
           fetch-depth: 0
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
