@@ -46,7 +46,7 @@ jobs:
       - name: Install build and test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential file qtbase5-dev qttools5-dev-tools \
+          sudo apt-get install -y build-essential file valgrind qtbase5-dev qttools5-dev-tools \
             libqt5charts5-dev libqt5svg5 ruby ruby-dev ruby-bundler xvfb xauth xdotool imagemagick
       - name: Build application and test driver
         run: |
@@ -59,6 +59,8 @@ jobs:
           make -j2
       - name: Run Qt Test
         run: xvfb-run -a make -j2 test 2>&1 | tee build/unit.log
+      - name: Check Qt tests with Valgrind Memcheck
+        run: scripts/memcheck.sh 2>&1 | tee build/memcheck.log
       - name: Run Cucumber serially
         working-directory: tests/acceptance
         env:
@@ -76,6 +78,7 @@ jobs:
           name: diagnostics-${{ inputs.stage || 'checks' }}-${{ github.run_attempt }}
           path: |
             build/*.log
+            build/unit-tests/*/memcheck.log
             build/acceptance-report.html
           retention-days: 7
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
