@@ -45,6 +45,10 @@ publish() {
     [[ $(git show "v$VERSION:VERSION") == "$VERSION" ]]
     [[ $(git cat-file -t "v$VERSION") == tag ]]
 }
+echo upstream > data
+git add data
+git commit -qm "Inherited upstream change"
+git rev-parse HEAD > scripts/fork-base
 echo 0.1.0-SNAPSHOT > VERSION
 echo original > data
 git add scripts VERSION data
@@ -57,6 +61,8 @@ first=$(git rev-parse v0.1.0)
 rm interrupt
 publish
 [[ $(git rev-parse v0.1.0) == "$first" ]]
+grep -q '^- Initial (' notes.md
+if grep -q 'Inherited upstream change' notes.md; then exit 1; fi
 echo 0.2.0-SNAPSHOT > VERSION
 git commit -qam Snapshot
 git push -q origin master
@@ -67,6 +73,8 @@ git commit -qam Fix
 git push -q origin fix
 plan 0.1.1
 publish
+grep -q '^- Fix (' notes.md
+if grep -q '^- Initial (' notes.md; then exit 1; fi
 scripts/release.sh integrate
 scripts/release.sh integrate
 [[ $(git show origin/master:data) == fixed && $(git show origin/master:VERSION) == 0.2.0-SNAPSHOT ]]
