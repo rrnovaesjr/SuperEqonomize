@@ -73,7 +73,7 @@ integrate() {
             printf "%s.%s-SNAPSHOT\n" "${VERSION%.*}" "$((patch + 1))" > VERSION
             git add VERSION
         fi
-        if [[ -z $(git ls-files -u) ]] && git commit -m "Merge hotfix v$VERSION" &&
+        if [[ -z $(git ls-files -u) ]] && git commit -m "Merge hotfix v$VERSION [skip ci]" &&
             git push origin HEAD:refs/heads/master; then
             return 0
         fi
@@ -89,7 +89,8 @@ integrate() {
 
 case "$1" in
     plan) plan ;;
-    publish|integrate)
+    integrate) integrate ;;
+    publish)
         git config user.name 'github-actions[bot]'
         git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
         "$1" ;;

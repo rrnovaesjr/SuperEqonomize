@@ -77,6 +77,7 @@ grep -q '^- Fix (' notes.md
 if grep -q '^- Initial (' notes.md; then exit 1; fi
 scripts/release.sh integrate
 scripts/release.sh integrate
+[[ $(git log -1 --format=%s origin/master) == "Merge hotfix v0.1.1 [skip ci]" ]]
 [[ $(git show origin/master:data) == fixed && $(git show origin/master:VERSION) == 0.2.0-SNAPSHOT ]]
 echo development > data
 git commit -qam Development

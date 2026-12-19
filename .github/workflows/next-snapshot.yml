@@ -19,18 +19,36 @@ on:
         required: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: next-snapshot
 
 jobs:
   prepare:
+    if: github.ref == 'refs/heads/master'
+    environment: release-bot
     runs-on: ubuntu-latest
     steps:
+      - name: Create release bot token
+        id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           ref: master
+          token: ${{ steps.bot.outputs.token }}
           fetch-depth: 0
+      - name: Configure release bot identity
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          SLUG: ${{ steps.bot.outputs.app-slug }}
+        run: |
+          bot_id=$(gh api "/users/$SLUG[bot]" --jq .id)
+          git config user.name "$SLUG[bot]"
+          git config user.email "$bot_id+$SLUG[bot]@users.noreply.github.com"
       - name: Prepare development version
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,8 +88,5 @@ jobs:
             echo "Already at $(cat VERSION)"
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: Prepare $(cat VERSION)" -- VERSION
-          # Push with checkout's GITHUB_TOKEN so this commit cannot start push workflows.
+          git commit -m "chore: Prepare $(cat VERSION) [skip ci]" -- VERSION
           git push origin HEAD:refs/heads/master
