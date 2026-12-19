@@ -10,6 +10,10 @@ on:
         default: minor
         required: true
   workflow_call:
+    secrets:
+      RELEASE_APP_PRIVATE_KEY:
+        description: Optional when provided by the release-bot environment
+        required: false
     inputs:
       increment:
         type: string

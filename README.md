@@ -211,7 +211,13 @@ manually on master to check the merged result. A skipped push does not
 satisfy required checks. The hotfix fallback PR uses the original source
 commit without adding a skip instruction.
 
-For a failed upload or follow-up job, rerun failed
+If publication succeeded and snapshot preparation failed, check the latest
+published tag. To recover after a workflow fix, run **Prepare next snapshot**
+directly on `master` with the original increment. This uses the latest stable
+release and skips the commit if the version already matches. Do not publish
+the same version again.
+
+For a failed upload or follow-up job with unchanged workflow code, rerun failed
 jobs in the same run to reuse the selected commits and artifacts. Run
 `tests/release/dry-run.sh` locally to exercise publication and integration
 with a temporary remote and simulated GitHub responses.
