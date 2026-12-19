@@ -6,7 +6,15 @@ on:
     branches: [master]
   workflow_dispatch:
   workflow_call:
+    outputs:
+      package:
+        value: ${{ jobs.ubuntu.outputs.package }}
     inputs:
+      version:
+        type: string
+      stage:
+        type: string
+        default: checks
       ref:
         type: string
         required: true
@@ -16,6 +24,8 @@ permissions:
 
 jobs:
   ubuntu:
+    outputs:
+      package: ${{ steps.packages.outputs.artifact-id }}
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     defaults:
@@ -26,6 +36,13 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
+      - name: Prepare stable build
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: printf '%s\n' "$VERSION" > VERSION
+      - name: Dry-run release and hotfix scripts
+        run: tests/release/dry-run.sh
       - name: Install build and test dependencies
         run: |
           sudo apt-get update
@@ -56,14 +73,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: diagnostics-${{ github.run_attempt }}
+          name: diagnostics-${{ inputs.stage || 'checks' }}-${{ github.run_attempt }}
           path: |
             build/*.log
             build/acceptance-report.html
           retention-days: 7
       - uses: actions/upload-artifact@v4
+        id: packages
         with:
-          name: ubuntu-22.04-amd64-${{ github.run_attempt }}
+          name: ubuntu-22.04-amd64-${{ inputs.stage || 'checks' }}-${{ github.run_attempt }}
           path: build/packages/
           if-no-files-found: error
           retention-days: 7

@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      increment:
+        description: Next development snapshot
+        type: choice
+        options: [minor, major, patch]
+        default: minor
+        required: true
+  workflow_call:
+    inputs:
+      branch:
+        type: string
+        required: true
+
+concurrency: stable-publication
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      source: ${{ steps.plan.outputs.source }}
+      version: ${{ steps.plan.outputs.version }}
+      previous: ${{ steps.plan.outputs.previous }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ inputs.branch }}
+        run: scripts/release.sh plan
+
+  checks:
+    needs: plan
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.plan.outputs.source }}
+
+  stable:
+    needs: [plan, checks]
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.plan.outputs.source }}
+      version: ${{ needs.plan.outputs.version }}
+      stage: stable
+
+  publish:
+    needs: [plan, stable]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.stable.outputs.package }}
+          merge-multiple: true
+          path: artifacts
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ needs.plan.outputs.source }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          PREVIOUS: ${{ needs.plan.outputs.previous }}
+        run: scripts/release.sh publish
+
+  snapshot:
+    if: inputs.branch == ''
+    needs: [plan, publish]
+    permissions:
+      contents: write
+    uses: ./.github/workflows/next-snapshot.yml
+    with:
+      release_tag: v${{ needs.plan.outputs.version }}
+      increment: ${{ inputs.increment }}
+
+  integrate:
+    if: inputs.branch != ''
+    needs: [plan, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ needs.plan.outputs.source }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: scripts/release.sh integrate

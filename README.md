@@ -137,3 +137,30 @@ packaging/build-deb.sh
 
 The package uses `~snapshot` so Debian considers the stable release newer.
 GitHub Actions retains packages, checksums and test diagnostics for seven days.
+
+## Releases and hotfixes
+
+Run **Release** from `master` to publish the version in `VERSION` without
+`-SNAPSHOT`. Choose the increment for the next snapshot (minor by default).
+The workflow builds and tests the selected commit, then repeats the build,
+Qt Test and Cucumber with the stable version. It creates a separate release
+commit, annotates its tag with `scripts/changelog.sh`, and publishes the
+Ubuntu package and SHA-256 file through a draft GitHub release. Only the next
+snapshot is pushed to master.
+
+For **Hotfix**, branch from the latest stable tag, leave `VERSION` unchanged,
+and push the fix and regression tests. Dispatch from `master` and enter the
+branch name. Both builds use the recorded branch commit, with the next patch
+number applied for the second build. After publication the workflow merges
+the tested source into master. It retains the development snapshot unless
+that number was just released, in which case it advances one patch.
+Conflicts or rejected master pushes trigger a review PR from a branch pinned
+to the tested source. Keep master's development version when resolving it.
+
+Allow GitHub Actions to create pull requests and ensure repository rules
+permit the intended bot pushes and tags. Bot pushes with GITHUB_TOKEN do not
+trigger ordinary push checks. Run **Build and test** manually on master to
+verify the integration. For a failed upload or follow-up job, rerun failed
+jobs in the same run to reuse the selected commits and artifacts. Run
+`tests/release/dry-run.sh` locally to exercise publication and integration
+with a temporary remote and simulated GitHub responses.

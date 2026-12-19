@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+set -euo pipefail
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cp -r scripts "$tmp/"
+cd "$tmp"
+unset GITHUB_WORKSPACE GIT_DIR GIT_WORK_TREE
+git init -q -b master
+git init -q --bare remote.git
+git remote add origin "$tmp/remote.git"
+git config commit.gpgsign false
+git config tag.gpgsign false
+git config user.name Tester
+git config user.email test@example.org
+export GITHUB_REF=refs/heads/master GITHUB_REPOSITORY=test/repo GITHUB_OUTPUT=$tmp/output
+export BRANCH='' GITHUB_SHA SOURCE VERSION PREVIOUS
+gh() {
+    case "$1 $2" in
+        'api '*) if [[ $* == *length ]]; then echo 0; else cat releases; fi ;;
+        'release view') [[ -f "draft-$3" ]] && cat "draft-$3" ;;
+        'release create') echo true > "draft-$3" ;;
+        'release upload') [[ ! -f interrupt ]] ;;
+        'release edit') echo false > "draft-$3"; echo "$3" >> releases ;;
+        'pr list') cat reviews ;;
+        'pr create') echo "$*" >> reviews ;;
+        *) exit 2 ;;
+    esac
+}
+export -f gh
+touch releases reviews
+plan() {
+    GITHUB_SHA=$(git rev-parse origin/master)
+    : > output
+    scripts/release.sh plan
+    SOURCE=$(sed -n 's/^source=//p' output)
+    VERSION=$(sed -n 's/^version=//p' output)
+    PREVIOUS=$(sed -n 's/^previous=//p' output)
+    [[ $VERSION == "$1" ]]
+    mkdir -p artifacts
+    (cd artifacts; file="supereqonomize_${VERSION}_amd64.deb"; echo package > "$file"; sha256sum "$file" > "$file.sha256")
+}
+publish() {
+    scripts/release.sh publish
+    git reset --hard -q HEAD
+    [[ $(git show "v$VERSION:VERSION") == "$VERSION" ]]
+    [[ $(git cat-file -t "v$VERSION") == tag ]]
+}
+echo 0.1.0-SNAPSHOT > VERSION
+echo original > data
+git add scripts VERSION data
+git commit -qm Initial
+git push -q origin master
+plan 0.1.0
+touch interrupt
+if scripts/release.sh publish; then exit 1; fi
+first=$(git rev-parse v0.1.0)
+rm interrupt
+publish
+[[ $(git rev-parse v0.1.0) == "$first" ]]
+echo 0.2.0-SNAPSHOT > VERSION
+git commit -qam Snapshot
+git push -q origin master
+BRANCH=fix
+git switch -qc fix v0.1.0
+echo fixed > data
+git commit -qam Fix
+git push -q origin fix
+plan 0.1.1
+publish
+scripts/release.sh integrate
+scripts/release.sh integrate
+[[ $(git show origin/master:data) == fixed && $(git show origin/master:VERSION) == 0.2.0-SNAPSHOT ]]
+echo development > data
+git commit -qam Development
+git push -q origin HEAD:master
+BRANCH=second
+git switch -qc second v0.1.1
+echo conflicting > data
+git commit -qam Conflict
+git push -q origin second
+plan 0.1.2
+publish
+scripts/release.sh integrate
+[[ $(git show origin/master:data) == development ]]
+grep -q review/hotfix-v0.1.2 reviews
+echo 'Release, retry, hotfix and conflict checks passed.'
