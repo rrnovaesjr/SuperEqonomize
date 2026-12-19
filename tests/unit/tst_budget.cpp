@@ -1,3 +1,4 @@
+#include <QXmlStreamReader>
 #include "budget.h"
 #include "testprofile.h"
 
@@ -5,12 +6,27 @@ class BudgetTest : public QObject {
 	Q_OBJECT
 
 private slots:
+	void savedBudgetKeepsXmlCompatibilityVersion();
 	void budgetMonthBoundaries_data();
 	void budgetMonthBoundaries();
 	void fiscalYearStartsAtConfiguredMonthAndDay();
 	void categoryBudgetUsesMostRecentAmount_data();
 	void categoryBudgetUsesMostRecentAmount();
 };
+
+void BudgetTest::savedBudgetKeepsXmlCompatibilityVersion() {
+	QTemporaryDir directory;
+	QVERIFY(directory.isValid());
+	Budget budget;
+	QFile file(directory.filePath("budget.eqz"));
+	const QString error = budget.saveFile(file.fileName());
+	QVERIFY2(error.isEmpty(), qPrintable(error));
+	QVERIFY(file.open(QIODevice::ReadOnly));
+	QXmlStreamReader xml(&file);
+	QVERIFY(xml.readNextStartElement());
+	QCOMPARE(xml.name().toString(), QString("EqonomizeDoc"));
+	QCOMPARE(xml.attributes().value("version").toString(), QString("1.5.14"));
+}
 
 void BudgetTest::budgetMonthBoundaries_data() {
 	QTest::addColumn<int>("startDay");

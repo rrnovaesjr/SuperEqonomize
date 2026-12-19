@@ -4,7 +4,7 @@ QT -= gui
 CONFIG += testcase console
 
 INCLUDEPATH += ../../src
-DEFINES += DATA_DIR=\\\":/test-data\\\" VERSION=\\\"unit-test\\\"
+DEFINES += DATA_DIR=\\\":/test-data\\\"
 SOURCES += ../../src/account.cpp \
            ../../src/budget.cpp \
            ../../src/currency.cpp \
