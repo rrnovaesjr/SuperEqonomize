@@ -119,7 +119,24 @@ reviewing scenarios. [BDD 101: Writing Good Gherkin](https://automationpanda.com
   * Tables can be saved as html files and charts in a number of different image formats, including png and jpeg
 
 
-## Ubuntu packages
+## Linux x86-64 downloads
+
+Releases and hotfixes include a Linux x86-64 executable and license files in a
+tar archive, plus a SHA-256 checksum. The executable is built on Ubuntu 22.04
+and uses the system Qt 5 libraries. On Ubuntu 22.04, install the runtime with
+`sudo apt install libqt5charts5 libqt5printsupport5 libqt5svg5`.
+
+Download both files into the same directory. Replace the example version
+with the release you downloaded.
+
+```sh
+name=supereqonomize-0.1.0-linux-x86_64
+sha256sum --check "$name.tar.gz.sha256" &&
+  tar -xzf "$name.tar.gz" &&
+  "./$name/supereqonomize"
+```
+
+## Optional local Ubuntu packages
 
 The build reads `VERSION` as `X.Y.Z` or `X.Y.Z-SNAPSHOT`. Run
 `./supereqonomize --version` to check the compiled version. The XML compatibility
@@ -136,7 +153,7 @@ packaging/build-deb.sh
 ```
 
 The package uses `~snapshot` so Debian considers the stable release newer.
-GitHub Actions retains packages, checksums and test diagnostics for seven days.
+Debian packaging is local only. GitHub Actions retains Linux archives, checksums and test diagnostics for seven days.
 
 ## Releases and hotfixes
 
@@ -145,7 +162,7 @@ Run **Release** from `master` to publish the version in `VERSION` without
 The workflow builds and tests the selected commit, then repeats the build,
 Qt Test and Cucumber with the stable version. It creates a separate release
 commit, annotates its tag with `scripts/changelog.sh`, and publishes the
-Ubuntu package and SHA-256 file through a draft GitHub release. Only the next
+Linux x86-64 archive and SHA-256 file through a draft GitHub release. Only the next
 snapshot is pushed to master.
 
 For **Hotfix**, branch from the latest stable tag, leave `VERSION` unchanged,
