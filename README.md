@@ -118,3 +118,22 @@ reviewing scenarios. [BDD 101: Writing Good Gherkin](https://automationpanda.com
   * Can import transactions from a csv file, for example a spreadsheet file, with a customizable number of variable transaction parameters
   * Tables can be saved as html files and charts in a number of different image formats, including png and jpeg
 
+
+## Ubuntu packages
+
+The build reads `VERSION` as `X.Y.Z` or `X.Y.Z-SNAPSHOT`. Run
+`./supereqonomize --version` to check the compiled version. The XML compatibility
+version and the baseline for upstream Eqonomize updates remain independent.
+
+On Ubuntu 22.04 amd64 with the build dependencies and `dpkg-dev` installed, run
+
+```sh
+lrelease SuperEqonomize.pro
+qmake COMPILE_RESOURCES=yes RCC_DIR=build PREFIX=/usr
+make -j2
+packaging/build-deb.sh
+(cd build/packages && sha256sum --check *.sha256)
+```
+
+The package uses `~snapshot` so Debian considers the stable release newer.
+GitHub Actions retains packages, checksums and test diagnostics for seven days.
