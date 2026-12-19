@@ -37,7 +37,7 @@ plan() {
     PREVIOUS=$(sed -n 's/^previous=//p' output)
     [[ $VERSION == "$1" ]]
     mkdir -p artifacts
-    (cd artifacts; file="supereqonomize_${VERSION}_amd64.deb"; echo package > "$file"; sha256sum "$file" > "$file.sha256")
+    (cd artifacts; file="supereqonomize-${VERSION}-linux-x86_64.tar.gz"; echo package > "$file"; sha256sum "$file" > "$file.sha256")
 }
 publish() {
     scripts/release.sh publish

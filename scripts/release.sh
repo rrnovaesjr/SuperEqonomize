@@ -36,7 +36,7 @@ plan() {
 publish() {
     [[ $(git rev-parse origin/master) == "$GITHUB_SHA" ]] || fail "Master moved during checks"
     tag=v$VERSION
-    package="supereqonomize_${VERSION}_amd64.deb"
+    package="supereqonomize-${VERSION}-linux-x86_64.tar.gz"
     (cd artifacts && sha256sum "$package" | cmp - "$package.sha256")
     scripts/changelog.sh "$tag" "$SOURCE" "$PREVIOUS" > notes.md
     # Create a commit without checking out hotfix code in a write-enabled job.

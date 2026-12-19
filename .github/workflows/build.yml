@@ -46,7 +46,7 @@ jobs:
       - name: Install build and test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential dpkg-dev qtbase5-dev qttools5-dev-tools \
+          sudo apt-get install -y build-essential file qtbase5-dev qttools5-dev-tools \
             libqt5charts5-dev libqt5svg5 ruby ruby-dev ruby-bundler xvfb xauth xdotool imagemagick
       - name: Build application and test driver
         run: |
@@ -68,8 +68,8 @@ jobs:
           bundle install
           xvfb-run -a bundle exec cucumber --publish-quiet --format progress \
             --format html --out ../../build/acceptance-report.html 2>&1 | tee ../../build/acceptance.log
-      - name: Build Ubuntu package and checksum
-        run: packaging/build-deb.sh
+      - name: Archive Linux x86-64 executable and checksum
+        run: packaging/build-linux.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -81,7 +81,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         id: packages
         with:
-          name: ubuntu-22.04-amd64-${{ inputs.stage || 'checks' }}-${{ github.run_attempt }}
-          path: build/packages/
+          name: linux-x86_64-${{ inputs.stage || 'checks' }}-${{ github.run_attempt }}
+          path: build/linux/
           if-no-files-found: error
           retention-days: 7
