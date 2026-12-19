@@ -32,7 +32,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
@@ -70,7 +70,7 @@ jobs:
             --format html --out ../../build/acceptance-report.html 2>&1 | tee ../../build/acceptance.log
       - name: Archive Linux x86-64 executable and checksum
         run: packaging/build-linux.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: diagnostics-${{ inputs.stage || 'checks' }}-${{ github.run_attempt }}
@@ -78,7 +78,7 @@ jobs:
             build/*.log
             build/acceptance-report.html
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         id: packages
         with:
           name: linux-x86_64-${{ inputs.stage || 'checks' }}-${{ github.run_attempt }}
