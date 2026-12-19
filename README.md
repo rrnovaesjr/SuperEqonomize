@@ -197,9 +197,13 @@ to the tested source. Keep master's development version when resolving it.
    with **Always allow**. Check any separate branch protections. Keep unrelated
    protections such as force-push restrictions in separate rulesets without
    this bypass.
-4. Allow GitHub Actions to create pull requests for conflict recovery.
-   The built-in token still publishes tags and releases, so verify tag rules
-   allow it to create release tags.
+4. For tag rulesets matching `v*`, grant the app **Always allow** on rulesets
+   restricting tag creation or requiring linear history. The first release
+   includes inherited merge commits. Keep tag update and deletion restrictions
+   in a separate ruleset without bypass.
+5. Allow GitHub Actions to create pull requests for conflict recovery.
+   Git uses the app token to push annotated tags. The built-in token handles
+   GitHub release assets, publication and fallback pull requests.
 
 The release checks app authentication before publication. Snapshot and hotfix
 commits pushed directly to master include `[skip ci]`. Run **Build and test**
