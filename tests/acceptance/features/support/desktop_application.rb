@@ -199,13 +199,12 @@ class DesktopApplication
     FileUtils.mkdir_p(config_dir)
     Dir.mkdir(runtime_dir, 0o700)
 
-    # Keep background update checks from interrupting the test window.
+    # Keep exchange rate updates from interrupting the test window.
     today = date.iso8601
     File.write(File.join(config_dir, 'eqonomize.conf'), <<~INI)
       [GeneralOptions]
       language=en
       scheduleConfirmationTime=00:00:00
-      lastVersionCheck=#{today}
       lastExchangeRatesUpdateTry=#{today}
     INI
 
