@@ -147,8 +147,12 @@ sha256sum --check "$name.tar.gz.sha256" &&
 
 ## Optional local Ubuntu packages
 
-The build reads `VERSION` as `X.Y.Z` or `X.Y.Z-SNAPSHOT`. Run
-`./supereqonomize --version` to check the compiled version. The XML compatibility
+The build reads `VERSION` as `X.Y.Z` or `X.Y.Z-SNAPSHOT`. qmake replaces
+`%VERSION%` in the HTML templates under `doc/html/C/` and writes the pages to
+`build/doc/html/C/` in the build directory. Both embedded and installed manuals
+use these pages. Changing `VERSION` triggers regeneration on the next `make`.
+
+Run `./supereqonomize --version` to check the compiled version. The XML compatibility
 version and the baseline for upstream Eqonomize updates remain independent.
 
 On Ubuntu 22.04 amd64 with the build dependencies and `dpkg-dev` installed, run

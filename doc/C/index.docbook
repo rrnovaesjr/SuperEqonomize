@@ -2,13 +2,12 @@
 <!DOCTYPE book PUBLIC "-//OASIS//DTD DocBook XML V4.2//EN"
 		"http://www.oasis-open.org/docbook/xml/4.2/docbookx.dtd" [
 	<!ENTITY legal SYSTEM "legal.xml">
-	<!ENTITY appversion "1.0.0">
-	<!ENTITY manrevision "1.0.0">
+	<!ENTITY appversion "&#37;VERSION&#37;">
 	<!ENTITY date "October 2017">
 	<!ENTITY app "SuperEqonomize">
 ]>
 <book id="index" lang="en">
-<title>&app; Manual v&manrevision;</title>
+<title>&app; Manual v&appversion;</title>
 <bookinfo>
 	<copyright>
 		<year>2008, 2017</year>

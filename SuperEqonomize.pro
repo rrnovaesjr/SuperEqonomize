@@ -8,6 +8,19 @@ version_header = "static constexpr char appVersion[] = \"$$APP_VERSION\";"
 !write_file($$OUT_PWD/build/appversion.h, version_header): error("Cannot generate appversion.h")
 INCLUDEPATH += $$OUT_PWD/build
 
+# Render the manual for both embedded resources and make install.
+manual.prefix = /doc/html/C
+manual.base = $$OUT_PWD/build/doc/html/C
+manual_templates = $$files($$PWD/doc/html/C/*.html)
+for(page, manual_templates) {
+    QMAKE_INTERNAL_INCLUDED_FILES += $$page
+    html = $$cat($$page, lines)
+    html = $$replace(html, %VERSION%, $$APP_VERSION)
+    output = $$manual.base/$$basename(page)
+    !write_file($$output, html): error("Cannot generate $$output")
+    manual.files += $$output
+}
+
 isEmpty(PREFIX) {
 	PREFIX = /usr/local
 }
@@ -194,8 +207,8 @@ unix:!equals(COMPILE_RESOURCES,"yes"):!android:!macx {
 	qm.path = $$TRANSLATIONS_DIR
 	data.files = data/currencies.xml
 	data.path = $$DATA_DIR
-	doc.files = doc/html/*
-	doc.path = $$DOCUMENTATION_DIR
+	doc.files = $$manual.files $$PWD/doc/html/C/figures
+	doc.path = $$DOCUMENTATION_DIR/C
 	desktop.files = data/io.github.rrnovaesjr.supereqonomize.desktop
 	desktop.path = $$DESKTOP_DIR
 	appdata.files = data/io.github.rrnovaesjr.supereqonomize.metainfo.xml
@@ -418,7 +431,7 @@ unix:!equals(COMPILE_RESOURCES,"yes"):!android:!macx {
 	}
 	RESOURCES = flags.qrc
 } else {
-	RESOURCES = data.qrc doc.qrc flags.qrc icons.qrc translations.qrc
+	RESOURCES = data.qrc doc.qrc manual flags.qrc icons.qrc translations.qrc
 	target.path = $$PREFIX/bin
 	desktop.files = data/io.github.rrnovaesjr.supereqonomize.desktop
 	desktop.path = $$DESKTOP_DIR
