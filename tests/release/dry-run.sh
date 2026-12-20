@@ -44,6 +44,7 @@ publish() {
     git reset --hard -q HEAD
     [[ $(git show "v$VERSION:VERSION") == "$VERSION" ]]
     [[ $(git cat-file -t "v$VERSION") == tag ]]
+    git cat-file tag "v$VERSION" | sed '1,/^$/d' | cmp - notes.md
 }
 echo upstream > data
 git add data
@@ -53,6 +54,14 @@ echo 0.1.0-SNAPSHOT > VERSION
 echo original > data
 git add scripts VERSION data
 git commit -qm Initial
+for subject in \
+    'feat(manual): Show version' 'fix: Open manual' 'custom: Legacy change' \
+    'feat(api)!: Remove old API' 'fix(ui): Align heading' 'ci: Test releases' \
+    'docs: Explain imports' 'perf: Speed up imports'; do
+    echo "$subject" >> history
+    git add history
+    git commit -qm "$subject"
+done
 git push -q origin master
 plan 0.1.0
 touch interrupt
@@ -61,7 +70,41 @@ first=$(git rev-parse v0.1.0)
 rm interrupt
 publish
 [[ $(git rev-parse v0.1.0) == "$first" ]]
-grep -q '^- Initial (' notes.md
+sed -E 's/ \(\[.*$//' notes.md > summary
+diff -u - summary <<'EOF'
+SuperEqonomize v0.1.0
+
+## Breaking changes
+
+- **api**: Remove old API
+
+## Features
+
+- **manual**: Show version
+
+## Bug fixes
+
+- **ui**: Align heading
+- Open manual
+
+## Performance
+
+- Speed up imports
+
+## Documentation
+
+- Explain imports
+
+## Maintenance
+
+- Test releases
+
+## Other
+
+- custom: Legacy change
+- Initial
+EOF
+grep -Fq "https://github.com/test/repo/commit/$(git rev-parse master)" notes.md
 if grep -q 'Inherited upstream change' notes.md; then exit 1; fi
 echo 0.2.0-SNAPSHOT > VERSION
 git commit -qam Snapshot
@@ -74,7 +117,41 @@ git push -q origin fix
 plan 0.1.1
 publish
 grep -q '^- Fix (' notes.md
-if grep -q '^- Initial (' notes.md; then exit 1; fi
+if sed -E 's/ \(\[.*$//' notes.md > summary
+diff -u - summary <<'EOF'
+SuperEqonomize v0.1.0
+
+## Breaking changes
+
+- **api**: Remove old API
+
+## Features
+
+- **manual**: Show version
+
+## Bug fixes
+
+- **ui**: Align heading
+- Open manual
+
+## Performance
+
+- Speed up imports
+
+## Documentation
+
+- Explain imports
+
+## Maintenance
+
+- Test releases
+
+## Other
+
+- custom: Legacy change
+- Initial
+EOF
+grep -Fq "https://github.com/test/repo/commit/$(git rev-parse master)" notes.md; then exit 1; fi
 scripts/release.sh integrate
 scripts/release.sh integrate
 [[ $(git log -1 --format=%s origin/master) == "Merge hotfix v0.1.1 [skip ci]" ]]

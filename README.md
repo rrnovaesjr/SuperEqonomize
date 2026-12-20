@@ -168,6 +168,11 @@ packaging/build-deb.sh
 The package uses `~snapshot` so Debian considers the stable release newer.
 Debian packaging is local only. GitHub Actions retains Linux archives, checksums and test diagnostics for seven days.
 
+## Commit messages
+
+Follow the [commit format](CONTRIBUTING.md#commit-messages) for commits and
+squash merges. Release notes group changes by type and link to each commit.
+
 ## Releases and hotfixes
 
 Run **Release** from `master` to publish the version in `VERSION` without

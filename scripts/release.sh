@@ -49,7 +49,7 @@ publish() {
             fail "Tag already identifies another build"
     else
         commit=$(git commit-tree "$tree" -p "$SOURCE" -m "Release $tag")
-        git tag -a "$tag" "$commit" -F notes.md
+        git tag -a "$tag" "$commit" --cleanup=verbatim -F notes.md
         git push origin "refs/tags/$tag"
     fi
     if ! gh release view "$tag" >/dev/null 2>&1; then
