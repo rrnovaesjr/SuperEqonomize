@@ -1,0 +1,11 @@
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForContinuationAndIndentation
+AccessModifierOffset: -4
+ColumnLimit: 0
+FixNamespaceComments: false
+SortIncludes: Never
+PointerAlignment: Right
+AllowShortIfStatementsOnASingleLine: WithoutElse
+StatementMacros: [Q_OBJECT, Q_GADGET, Q_PROPERTY, Q_DECLARE_METATYPE, Q_PLUGIN_METADATA, Q_INTERFACES]

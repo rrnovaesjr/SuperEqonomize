@@ -42,3 +42,25 @@ which starts at the recorded fork point. The generator skips merge commits
 and changes confined to `VERSION`. It omits empty sections and lists commits
 in Git log order within each section. The same Markdown goes into the annotated
 tag and GitHub release.
+
+## Preparing a pull request
+
+Use the [engineering guide](AGENTS.md) to choose tests and review the risks
+of your change. Fill out the [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
+with concrete results, including any checks you could not run.
+
+### Formatting
+
+Follow the surrounding style and use EditorConfig for indentation. For C++,
+use clang-format 14 or newer with `--style=file` on changed lines. The root
+configuration uses tabs with a width of four. The application preserves its
+existing access label and control statement style. The acceptance driver
+uses four spaces. Keep include order and avoid reformatting unrelated code.
+
+To preview formatting for a single range without editing the file, run
+
+```sh
+clang-format --style=file --lines=10:15 tests/unit/tst_security.cpp | diff -u tests/unit/tst_security.cpp -
+```
+
+A diff shows the proposed edits. Formatting is advisory.
