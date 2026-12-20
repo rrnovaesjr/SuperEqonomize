@@ -152,8 +152,8 @@ The build reads `VERSION` as `X.Y.Z` or `X.Y.Z-SNAPSHOT`. qmake replaces
 `build/doc/html/C/` in the build directory. Both embedded and installed manuals
 use these pages. Changing `VERSION` triggers regeneration on the next `make`.
 
-Run `./supereqonomize --version` to check the compiled version. The XML compatibility
-version and the baseline for upstream Eqonomize updates remain independent.
+Run `./supereqonomize --version` to check the compiled version. The XML format
+version remains independent. SuperEqonomize does not check for software updates automatically.
 
 On Ubuntu 22.04 amd64 with the build dependencies and `dpkg-dev` installed, run
 

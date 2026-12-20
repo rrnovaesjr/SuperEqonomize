@@ -316,7 +316,7 @@ class Eqonomize : public QMainWindow {
 		QLabel *footer1;
 		QCommandLineParser *parser;
 		QComboBox *setMainCurrencyCombo;
-		QNetworkReply *updateExchangeRatesReply, *checkVersionReply;
+		QNetworkReply *updateExchangeRatesReply;
 		CurrencyConversionDialog *currencyConversionWindow;
 		QList<LedgerDialog*> ledgers;
 
@@ -358,7 +358,6 @@ class Eqonomize : public QMainWindow {
 
 	protected slots:
 
-		void checkAvailableVersion_readdata();
 		void languageSelected();
 		void ledgerClosed(QObject*);
 #if defined _WIN32 && (QT_VERSION >= QT_VERSION_CHECK(6, 5, 0))
@@ -404,7 +403,6 @@ class Eqonomize : public QMainWindow {
 		void importEQZ();
 		void exportQIF();
 
-		void checkAvailableVersion();
 
 		void checkExchangeRatesTimeOut(bool do_currencies_modified = true);
 		void updateExchangeRates(Currency *c1, Currency *c2);

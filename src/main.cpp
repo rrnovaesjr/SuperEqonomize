@@ -226,9 +226,6 @@ int main(int argc, char **argv) {
 	}
 
 	settings.beginGroup("GeneralOptions");
-#ifdef RESOURCES_COMPILED
-	if(!settings.value("lastVersionCheck").toDate().isValid() || settings.value("lastVersionCheck").toDate().addDays(10) <= QDate::currentDate()) win->checkAvailableVersion();
-#endif
 
 	//fixes font with gtk2 style
 	sfont = settings.value("font").toString();
