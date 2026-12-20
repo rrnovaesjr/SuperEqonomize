@@ -1,17 +1,5 @@
 <!DOCTYPE RCC><RCC version="1.0">
 <qresource>
-<file>doc/html/C/accounting.html</file>
-<file>doc/html/C/accounts.html</file>
-<file>doc/html/C/commands.html</file>
-<file>doc/html/C/credits.html</file>
-<file>doc/html/C/currencies.html</file>
-<file>doc/html/C/import_export.html</file>
-<file>doc/html/C/index.html</file>
-<file>doc/html/C/introduction.html</file>
-<file>doc/html/C/securities.html</file>
-<file>doc/html/C/statistics.html</file>
-<file>doc/html/C/transactions.html</file>
-<file>doc/html/C/using-eqonomize.html</file>
 <file>doc/html/C/figures/accounts.png</file>
 <file>doc/html/C/figures/asksave.png</file>
 <file>doc/html/C/figures/categoriescomparisonchart.png</file>
