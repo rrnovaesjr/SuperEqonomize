@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
-      - run: python3 tests/quality/test_analysis_report.py
+      - run: python3 -m unittest discover -s tests/quality -p 'test_analysis*.py'
       - name: Capture the clean Qt build
         run: |
           sudo apt-get update
@@ -97,11 +97,14 @@ jobs:
   report:
     needs: analyze
     runs-on: ubuntu-22.04
-    timeout-minutes: 5
+    timeout-minutes: 30
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.sha }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: diagnostics-*
@@ -110,12 +113,42 @@ jobs:
       - name: Summarize advisory findings
         run: |
           scripts/static-analysis.sh report "$OUT"
+          # Runner CPU models vary even when analyzer versions match.
+          grep -hv 'Host CPU:' "$OUT"/*.version > "$OUT/analyzer-versions"
           {
             echo '### Advisory static analysis'
             echo 'Cppcheck temporarily excludes src/overtimechart.cpp.'
             echo
             sed 's/^/    /' "$OUT/summary"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Reuse the exact base report or seed it on master
+        id: baseline
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: build/baseline/findings.tsv
+          key: analysis-v1-${{ runner.arch }}-${{ env.BASE }}-${{ hashFiles('.clang-tidy', 'scripts/static-analysis.sh', 'scripts/analysis-report.py', 'build/static-analysis/ci/analyzer-versions') }}
+      - name: Prepare missing baseline
+        if: steps.baseline.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p build/baseline
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            cp "$OUT/findings.tsv" build/baseline/
+            exit 0
+          fi
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev qttools5-dev-tools libqt5charts5-dev clang-tools-14 clang-tidy clazy cppcheck
+          git worktree add --detach build/base "$BASE"
+          # Apply the same analysis policy even if the base predates these scripts.
+          mkdir -p build/base/scripts
+          cp scripts/{static-analysis.sh,analysis-report.py} build/base/scripts/
+          cp .clang-tidy build/base/
+          JOBS=3 build/base/scripts/static-analysis.sh
+          cp build/base/build/static-analysis/run.*/findings.tsv build/baseline/
+      - name: Compare merge results with the pull request base
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 scripts/compare-analysis.py "$BASE" build/baseline/findings.tsv "$OUT/findings.tsv" \
+            | tee "$OUT/comparison.md" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: static-analysis-report
