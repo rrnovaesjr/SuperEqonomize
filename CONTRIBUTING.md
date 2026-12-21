@@ -64,3 +64,37 @@ clang-format --style=file --lines=10:15 tests/unit/tst_security.cpp | diff -u te
 ```
 
 A diff shows the proposed edits. Formatting is advisory.
+
+## Static analysis on Linux
+
+With the Qt build dependencies installed, add the following tools on Ubuntu
+22.04 and run the advisory checks from the repository root.
+
+```sh
+sudo apt install clang-tools-14 clang-tidy clazy cppcheck python3
+scripts/static-analysis.sh
+```
+
+Set `JOBS` to change the number of make and Cppcheck workers (default 2).
+Set `INTERCEPT_BUILD` to the path to LLVM's `intercept-build` if it is outside
+`PATH` and the Ubuntu LLVM 14 directory. Each run creates a clean shadow build
+in `build/static-analysis/run.*`. It also refreshes the ignored Qt translations.
+Keep the printed directory for comparison or remove it when finished.
+
+Cppcheck reuses results in `build/cppcheck-cache/` across clean builds.
+Run one local scan at a time. Move the cache aside to force a cold scan,
+especially after changing analyzer versions or flags. Only Cppcheck skips
+`src/overtimechart.cpp` while its runtime is investigated. Both LLVM tools
+still cover the file.
+
+Read `summary` for counts and `findings.tsv` for individual reports. The run
+directory also contains the revision, worktree status, versions, per-tool `*.version` files, compilation
+database, build log and analyzer logs. A nonzero exit means the run was
+incomplete. Findings alone do not fail the run. Run
+`python3 -B -m unittest discover -s tests/quality` to test reporting and
+Cppcheck cache invalidation.
+
+See the [static analysis baseline](STATIC_ANALYSIS.md) for the initial results,
+limitations and follow-up work. When comparing revisions, use the same tool
+versions, Qt configuration and checks. Review the underlying code before
+classifying a diagnostic or changing a financial calculation.
