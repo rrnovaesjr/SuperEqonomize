@@ -127,3 +127,13 @@ written beside the merge report.
 ```sh
 python3 scripts/compare-analysis.py "$BASE_SHA" "$BASE_DIR/findings.tsv" "$MERGE_DIR/findings.tsv"
 ```
+
+For same-repository PRs, a separate advisory job updates one summary comment
+and submits up to 20 new inline comments per run on added lines. It skips
+existing threads and resolves its own unanswered threads when the diagnostic
+disappears and GitHub allows resolution. It leaves discussions with replies
+open. Findings without a usable diff location, including files that differ
+between the PR head and the tested merge, remain in the report.
+
+Fork and Dependabot PRs receive the Actions report only. Posting failures
+do not block analysis. The review job alone gets pull request write access.
