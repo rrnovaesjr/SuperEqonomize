@@ -1,0 +1,123 @@
+name: Static analysis
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions:
+  contents: read
+
+env:
+  OUT: build/static-analysis/ci
+
+jobs:
+  prepare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - run: python3 tests/quality/test_analysis_report.py
+      - name: Capture the clean Qt build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev qttools5-dev-tools libqt5charts5-dev clang-tools-14
+          scripts/static-analysis.sh prepare
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: analysis-build
+          retention-days: 7
+          path: |
+            build/static-analysis/ci/compile_commands.json
+            build/static-analysis/ci/cppcheck/
+            build/static-analysis/ci/build/*.h
+            build/static-analysis/ci/build.log
+            build/static-analysis/ci/revision
+            build/static-analysis/ci/versions
+            build/static-analysis/ci/worktree
+
+  analyze:
+    needs: prepare
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tool: clang-tidy
+            package: clang-tidy
+          - tool: clazy-standalone
+            package: clazy
+          - tool: cppcheck
+            package: cppcheck
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: analysis-build
+          path: ${{ env.OUT }}
+      - name: Install analyzer and Qt headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qtbase5-dev libqt5charts5-dev ${{ matrix.package }}
+      - name: Test incremental diagnostics
+        if: matrix.tool == 'cppcheck'
+        run: python3 tests/quality/test_cppcheck_cache.py
+      - name: Identify Cppcheck configuration
+        id: config
+        if: matrix.tool == 'cppcheck' && github.event_name != 'schedule'
+        run: |
+          digest=$( { cppcheck --version; cat scripts/static-analysis.sh "$OUT"/cppcheck/*; } | sha256sum | cut -d' ' -f1)
+          echo "prefix=cppcheck-ubuntu22-${RUNNER_ARCH}-$digest-" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        if: matrix.tool == 'cppcheck' && github.event_name != 'schedule'
+        with:
+          path: build/cppcheck-cache
+          key: ${{ steps.config.outputs.prefix }}${{ github.sha }}
+          restore-keys: ${{ steps.config.outputs.prefix }}
+      - run: scripts/static-analysis.sh ${{ matrix.tool }} "$OUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: diagnostics-${{ matrix.tool }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            build/static-analysis/ci/${{ matrix.tool }}.log
+            build/static-analysis/ci/${{ matrix.tool }}.version
+
+  report:
+    needs: analyze
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: diagnostics-*
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - name: Summarize advisory findings
+        run: |
+          scripts/static-analysis.sh report "$OUT"
+          {
+            echo '### Advisory static analysis'
+            echo 'Cppcheck temporarily excludes src/overtimechart.cpp.'
+            echo
+            sed 's/^/    /' "$OUT/summary"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: static-analysis-report
+          path: ${{ env.OUT }}
+          retention-days: 7

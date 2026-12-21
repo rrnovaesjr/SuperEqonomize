@@ -87,6 +87,12 @@ especially after changing analyzer versions or flags. Only Cppcheck skips
 `src/overtimechart.cpp` while its runtime is investigated. Both LLVM tools
 still cover the file.
 
+The Static analysis workflow captures the build once, runs the three tools
+in parallel and publishes a combined report in the Actions run summary and
+artifacts. Pull requests, pushes to master and manual runs can restore a
+compatible Cppcheck cache. The Monday run starts cold with the same scope.
+Findings are advisory. A failed build, analyzer or reporting step fails CI.
+
 Read `summary` for counts and `findings.tsv` for individual reports. The run
 directory also contains the revision, worktree status, versions, per-tool `*.version` files, compilation
 database, build log and analyzer logs. A nonzero exit means the run was
