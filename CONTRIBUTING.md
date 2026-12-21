@@ -104,3 +104,26 @@ See the [static analysis baseline](STATIC_ANALYSIS.md) for the initial results,
 limitations and follow-up work. When comparing revisions, use the same tool
 versions, Qt configuration and checks. Review the underlying code before
 classifying a diagnostic or changing a financial calculation.
+
+### Pull request comparisons
+
+The Actions summary compares the proposed merge with the exact PR base SHA.
+The report job reuses a matching baseline cached by the target branch or an
+earlier run of the PR. A cache miss triggers an additional clean scan of the
+base with the current analysis scripts and Clang-Tidy configuration. Allow
+extra time for the first run. The comparison remains advisory.
+
+Download `static-analysis-report` for `comparison.tsv`. Existing and new rows
+use merge revision locations. Resolved rows use base locations. Matching
+accounts for inserted and deleted lines before a finding and requires the
+same tool, severity, path, column and message on an unchanged line. Edits to
+the flagged line, moves and renames can appear as a resolution and a new
+finding. Review the diff before concluding that a defect has been fixed.
+
+To compare locally, check out the analyzed merge revision, ensure the base
+commit is available and run the following command. The comparison TSV is
+written beside the merge report.
+
+```sh
+python3 scripts/compare-analysis.py "$BASE_SHA" "$BASE_DIR/findings.tsv" "$MERGE_DIR/findings.tsv"
+```
